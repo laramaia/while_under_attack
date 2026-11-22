@@ -47,7 +47,7 @@ export const LEVELS: Level[] = [
     enemyHits: 3,
     planTimeMs: DEFAULT_PLAN_TIME_MS,
     blocks: ['on-flag', 'advance', 'attack', 'repeat'],
-    enemyStopX: 520,
+    enemyStopX: 720,
     instruction: 'O inimigo aguenta vários golpes! Que tal encontrar uma maneira de repetir seus ataques?',
   },
   {
