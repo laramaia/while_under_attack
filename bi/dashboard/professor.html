@@ -4,24 +4,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Turma · while under_attack</title>
+  <link rel="icon" type="image/png" href="ui-novo/icones/icone_bandeira_vermelho.png">
+  <link rel="preload" href="ui-novo/fonts/GoodDog-Plain-Portuguese.woff2?v=2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="estilo.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 </head>
 <body>
-  <header class="faixa" data-titulo="Painel da Turma"></header>
-  <p class="aviso" id="procedencia"></p>
+  <div class="cabecalho-aventura">
+    <header class="faixa" data-titulo="Painel da Turma"></header>
+    <p class="aviso" id="procedencia"></p>
+  </div>
 
   <!-- O4: visão consolidada de todos os jogadores (RN-005) -->
   <main class="painel">
 
-    <aside class="trilho">
+    <aside class="trilho panel panel--sidebar">
       <div>
         <h2>Filtros</h2>
       </div>
 
       <div>
         <label for="f-periodo">Período</label>
-        <select class="discreto" id="f-periodo">
+        <select class="field-select" id="f-periodo">
           <option value="tudo">Tudo</option>
           <option value="7">Últimos 7 dias</option>
           <option value="14">Últimos 14 dias</option>
@@ -31,17 +35,19 @@
 
       <div>
         <label for="f-conceito">Conceito</label>
-        <select class="discreto" id="f-conceito">
+        <select class="field-select" id="f-conceito">
           <option value="">Todos</option>
         </select>
       </div>
 
+      <div class="hand-divider" data-seed="prof-sidebar-div"></div>
+
       <div>
         <h2>Páginas</h2>
         <nav class="abas" id="abas">
-          <button class="aba" data-painel="visao" aria-selected="true">Visão geral</button>
-          <button class="aba" data-painel="fases" aria-selected="false">As fases</button>
-          <button class="aba" data-painel="jogadores" aria-selected="false">Os jogadores</button>
+          <button class="aba" data-painel="visao" aria-selected="true" type="button">Visão geral</button>
+          <button class="aba" data-painel="fases" aria-selected="false" type="button">As fases</button>
+          <button class="aba" data-painel="jogadores" aria-selected="false" type="button">Os jogadores</button>
         </nav>
       </div>
 
@@ -52,59 +58,65 @@
       <div class="kpis" id="kpis"></div>
 
       <section class="aba-painel" data-painel="visao">
-        <section class="cartao area-a">
+        <section class="cartao panel panel--lt area-a" id="c-funil">
           <h2>Em que fases eles param</h2>
           <div class="tela"><canvas id="g-funil"></canvas></div>
         </section>
 
-        <section class="cartao area-b" id="c-atividade">
-          <h2>Atividade da turma</h2>
+        <section class="cartao panel panel--lb area-b" id="c-atividade">
+          <div class="cartao-topo">
+            <h2>Atividade da turma</h2>
+            <button class="btn btn--sm ver-tabela" type="button">Ver tabela</button>
+          </div>
           <div class="tela"><canvas id="g-atividade"></canvas></div>
           <div class="tabela-apoio" hidden></div>
         </section>
 
-        <section class="cartao area-c">
+        <section class="cartao panel panel--rt area-c" id="c-destaques">
           <h2>O que merece atenção</h2>
           <div class="destaques rola" id="destaques"></div>
         </section>
       </section>
 
       <section class="aba-painel" data-painel="fases" hidden>
-        <section class="cartao area-a">
+        <section class="cartao panel panel--lt area-a" id="c-dificuldade">
           <h2 title="RN-012: mediana de tentativas até a primeira vitória, entre quem concluiu a fase.">Quantas tentativas cada fase custa</h2>
           <div class="tela"><canvas id="g-dificuldade"></canvas></div>
         </section>
 
-        <section class="cartao area-b">
+        <section class="cartao panel panel--rt area-b" id="c-aprendizado">
           <h2>A turma aprende tentando?</h2>
           <div class="tela"><canvas id="g-aprendizado"></canvas></div>
         </section>
 
-        <section class="cartao area-c">
+        <section class="cartao panel panel--lb area-c" id="c-conceito">
           <h2>Venceram aplicando o conceito?</h2>
           <div class="tela"><canvas id="g-conceito"></canvas></div>
         </section>
 
-        <section class="cartao area-d">
-          <h2 title="RN-008: bloco em que a execução parou, nas derrotas classificadas como parada num bloco.">Em que bloco a turma empaca</h2>
+        <section class="cartao panel panel--rb area-d" id="c-blocos">
+          <h2 id="h-blocos" title="RN-008: bloco em que a execução parou, nas derrotas classificadas como parada num bloco.">Em que bloco a turma empaca</h2>
           <div class="rola"><table id="t-blocos"></table></div>
         </section>
       </section>
 
       <section class="aba-painel" data-painel="jogadores" hidden>
-        <section class="cartao area-a">
+        <section class="cartao panel panel--lt area-a" id="c-heatmap">
           <h2>Jogador por fase</h2>
           <div class="heatmap rola" id="heatmap"></div>
           <div class="legenda-rampa" id="legenda-rampa"></div>
         </section>
 
-        <section class="cartao area-b">
+        <section class="cartao panel panel--rt area-b" id="c-ranking">
           <h2>Ranking da turma</h2>
           <div class="rola"><table id="t-jogadores"></table></div>
         </section>
       </section>
     </div>
   </main>
+
+  <img src="ui-novo/decoracao/vegetacao_e_pedras_canto_inferior_esquerdo.png"
+       alt="" aria-hidden="true" class="decoracao-canto-inferior-esquerdo">
 
   <script type="module" src="professor.js"></script>
 </body>
