@@ -7,11 +7,12 @@ import {
   ENEMY_STOP_X,
   ENEMY_STOP_X_F02,
   ENEMY_WALK_MS,
+  GROUND_Y_BASE
 } from '../../config';
 import { EnemyEncounter, Level } from '../../model/level';
 
 const ENEMY_X = 1000;
-const ENEMY_Y = 700;
+const ENEMY_Y = GROUND_Y_BASE;
 const ENEMY_IDLE = 'enemy_idle';
 
 export class Enemy {

@@ -3,7 +3,7 @@ import {
   ARROW_GAP,
   ARROW_SCALE,
   ARROW_X_OFFSET,
-  ARROW_Y_OFFSET,
+  ARROW_Y_RATIO,
   ART_BLEED,
   GAME_H,
   PALETTE_ART_EXTRA_H,
@@ -33,6 +33,8 @@ export class EditorPanel extends Phaser.GameObjects.Container {
 
   private paletteArt: Phaser.GameObjects.Image;
   private workspaceArt: Phaser.GameObjects.Image;
+  private closeArrow!: PanelArrow;
+  private openArrow!: PanelArrow;
 
   isOpen = false;
 
@@ -45,8 +47,8 @@ export class EditorPanel extends Phaser.GameObjects.Container {
     this.workspace = new Workspace(scene, WORKSPACE_CONTENT_X, 0, WORKSPACE_CONTENT_W);
 
     this.add([this.palette.plate, this.paletteArt, this.workspaceArt, this.palette, this.workspace]);
-    this.layoutArt();
     this.buildArrows();
+    this.layoutArt();
     this.setSize(PANEL_W, GAME_H);
 
     scene.add.existing(this);
@@ -85,18 +87,24 @@ export class EditorPanel extends Phaser.GameObjects.Container {
     this.workspaceArt
       .setPosition(SEAM_X, y)
       .setScale(h / this.workspaceArt.height);
+
+    this.layoutArrows();
   }
 
   private buildArrows(): void {
     const x = PANEL_EDGE_X - ARROW_X_OFFSET;
-    const y = GAME_H / 2 + ARROW_Y_OFFSET;
-    const makeArrow = (dy: number, dir: 'right' | 'left', onClick: () => void) =>
-      new PanelArrow(this.scene, x, y + dy, dir, onClick, ARROW_SCALE);
 
-    this.add([
-      makeArrow(-ARROW_GAP / 2, 'right', () => this.close()),
-      makeArrow(ARROW_GAP / 2, 'left', () => this.open()),
-    ]);
+    this.closeArrow = new PanelArrow(this.scene, x, 0, 'right', () => this.close(), ARROW_SCALE);
+    this.openArrow = new PanelArrow(this.scene, x, 0, 'left', () => this.open(), ARROW_SCALE);
+
+    this.add([this.closeArrow, this.openArrow]);
+  }
+
+  private layoutArrows(): void {
+    const centerY = this.paletteArt.y + this.paletteArt.displayHeight * ARROW_Y_RATIO;
+
+    this.closeArrow.setY(centerY - ARROW_GAP / 2);
+    this.openArrow.setY(centerY + ARROW_GAP / 2);
   }
 
   private slideTo(open: boolean): void {

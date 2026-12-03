@@ -40,7 +40,7 @@ export const ART_BLEED = 1;
 export const ARROW_SCALE = 0.08;
 export const ARROW_GAP = 70;
 export const ARROW_X_OFFSET = 40;
-export const ARROW_Y_OFFSET = 270;
+export const ARROW_Y_RATIO = 0.831;
 
 // ========================================
 // Palette
@@ -118,6 +118,8 @@ export const ENEMY_WALK_MS = 4000;
 export const ENEMY_START_X = GAME_W + 150;
 export const ENEMY_STOP_X = 520;
 export const ENEMY_STOP_X_F02 = 680;
+export const GROUND_Y_BASE = 700;
+export const GROUND_FOOT_MARGIN = 20;
 
 // Timer
 export const TIMER_FONT = 'Georgia, serif';

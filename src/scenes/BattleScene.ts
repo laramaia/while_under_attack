@@ -9,13 +9,14 @@ import { FimDeExecucao, ProgramRunner } from '../model/ProgramRunner';
 import { PlanTimer } from '../ui/PlanTimer';
 import { DeathPopup } from '../ui/DeathPopup';
 import { getVisibleArea } from '../utils/viewport';
-import { GAME_H, GAME_W } from '../config';
+import { GAME_H, GAME_W, GROUND_FOOT_MARGIN, GROUND_Y_BASE } from '../config';
 import { telemetry } from '../telemetry/telemetry';
 import { serializarPrograma } from '../telemetry/programa';
 import { LEVELS, Level, getLevel, enemyHpOf, getNextLevel } from '../model/level';
 import { PauseMenu } from '../ui/PauseMenu';
 
 export class BattleScene extends Phaser.Scene {
+  private gameArea!: GameArea;
   private editor!: EditorPanel;
   private background!: Phaser.GameObjects.Image;
   private timer!: PlanTimer;
@@ -80,6 +81,7 @@ export class BattleScene extends Phaser.Scene {
     this.background = AddBackground(this);
 
     const gameArea = new GameArea(this);
+    this.gameArea = gameArea;
     const runner = new ProgramRunner(gameArea);
 
     this.paused = false;
@@ -238,16 +240,18 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private adjustCameraToScreen(): void {
-    const { zoom, width, height } = getVisibleArea(this);
+    const { zoom, top, width, height } = getVisibleArea(this);
 
     this.cameras.main.setZoom(zoom);
     this.cameras.main.centerOn(GAME_W / 2, GAME_H / 2);
 
     if (this.background) {
-      this.background.setPosition(GAME_W / 2, GAME_H / 2);
-      this.background.setScale(
-        Math.max(width / this.background.width, height / this.background.height),
-      );
+      this.background
+        .setOrigin(0.5, 1)
+        .setPosition(GAME_W / 2, top + height)
+        .setScale(Math.max(width / this.background.width, height / this.background.height));
+
+      this.placeGround();
     }
   }
 
@@ -277,5 +281,14 @@ export class BattleScene extends Phaser.Scene {
     this.exiting = true;
     this.resumeGame(runner);
     runner.stop();
+  }
+
+  private placeGround(): void {
+    if (!this.gameArea) return;
+
+    const bg = this.background;
+    const ground = bg.y - (1 - GROUND_Y_BASE / GAME_H) * bg.displayHeight;
+
+    this.gameArea.setGroundY(ground);
   }
 }

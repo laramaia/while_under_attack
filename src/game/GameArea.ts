@@ -4,6 +4,7 @@ import {
   HERO_MAX_HP,
   HOVER_SCALE,
   ENEMY_DAMAGE,
+  GROUND_Y_BASE,
 } from '../config';
 import { Level } from '../model/level';
 import { Enemy } from './characters/Enemy';
@@ -12,6 +13,7 @@ import { Hero } from './characters/Hero';
 const ATTACK_RANGE = 300;
 
 export class GameArea extends Phaser.GameObjects.Container {
+  private actors: Phaser.GameObjects.Container;
   private heroEntity: Hero;
   private enemyEntity: Enemy;
   private pauseBtn!: Phaser.GameObjects.Image;
@@ -23,8 +25,11 @@ export class GameArea extends Phaser.GameObjects.Container {
   constructor(scene: Phaser.Scene) {
     super(scene, 0, 0);
 
-    this.heroEntity = new Hero(scene, this);
-    this.enemyEntity = new Enemy(scene, this, ENEMY_MAX_HP);
+    this.actors = scene.add.container(0, 0);
+    this.add(this.actors);
+
+    this.heroEntity = new Hero(scene, this.actors);
+    this.enemyEntity = new Enemy(scene, this.actors, ENEMY_MAX_HP);
 
     this.createButton('button_play', 80, 52, 56, 'play');
 
@@ -122,6 +127,10 @@ export class GameArea extends Phaser.GameObjects.Container {
   setPauseEnabled(enabled: boolean): void {
     this.pauseEnabled = enabled;
     this.pauseBtn.setAlpha(enabled ? 1 : 0.4);
+  }
+
+  setGroundY(y: number): void {
+    this.actors.setY(y - GROUND_Y_BASE);
   }
 
   enemyApproach(stopX?: number, phase: 1 | 2 = 1): Promise<void> {

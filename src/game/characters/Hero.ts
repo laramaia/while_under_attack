@@ -1,8 +1,8 @@
 import Phaser from 'phaser';
-import { HERO_DEATH_DELAY_MS, HERO_FADE_MS } from '../../config';
+import { HERO_DEATH_DELAY_MS, HERO_FADE_MS, GROUND_Y_BASE } from '../../config';
 
 const HERO_START_X = 280;
-const HERO_Y = 700;
+const HERO_Y = GROUND_Y_BASE;
 const HERO_IDLE = 'hero_idle';
 const DEFAULT_ADVANCE_DISTANCE = 220;
 
