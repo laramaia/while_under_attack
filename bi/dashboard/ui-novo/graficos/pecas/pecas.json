@@ -1,0 +1,46 @@
+{
+    "azul_escura":  {
+                        "largura":  167,
+                        "altura_total":  523,
+                        "topo_h":  47,
+                        "meio_h":  432,
+                        "base_h":  44,
+                        "corte_topo_meio":  47,
+                        "corte_meio_base":  479,
+                        "proporcao_topo":  0.281,
+                        "proporcao_base":  0.263
+                    },
+    "azul_clara":  {
+                       "largura":  160,
+                       "altura_total":  396,
+                       "topo_h":  61,
+                       "meio_h":  271,
+                       "base_h":  64,
+                       "corte_topo_meio":  61,
+                       "corte_meio_base":  332,
+                       "proporcao_topo":  0.381,
+                       "proporcao_base":  0.4
+                   },
+    "laranja":  {
+                    "largura":  127,
+                    "altura_total":  1058,
+                    "topo_h":  50,
+                    "meio_h":  944,
+                    "base_h":  64,
+                    "corte_topo_meio":  50,
+                    "corte_meio_base":  994,
+                    "proporcao_topo":  0.394,
+                    "proporcao_base":  0.504
+                },
+    "laranja_vertical":  {
+                             "largura":  167,
+                             "altura_total":  523,
+                             "topo_h":  47,
+                             "meio_h":  432,
+                             "base_h":  44,
+                             "corte_topo_meio":  47,
+                             "corte_meio_base":  479,
+                             "proporcao_topo":  0.281,
+                             "proporcao_base":  0.263
+                         }
+}
