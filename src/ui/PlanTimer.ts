@@ -11,24 +11,31 @@ import {
   TIMER_WARN_COLOR,
 } from '../config';
 import { getVisibleArea } from '../utils/viewport';
+import { createNineSlicePanel } from './HandUi';
 
 export class PlanTimer {
+  private readonly container: Phaser.GameObjects.Container;
   private readonly text: Phaser.GameObjects.Text;
   private event: Phaser.Time.TimerEvent | null = null;
 
   constructor(private readonly scene: Phaser.Scene) {
+    const bg = createNineSlicePanel(scene, 0, 0, 154, 72, 'ui_panel_sm');
+    const icon = scene.add.image(-38, 0, 'ui_icone_relogio').setDisplaySize(44, 44);
+
     this.text = scene.add
-      .text(GAME_W / 2, 0, '', {
+      .text(22, 0, '', {
         fontFamily: TIMER_FONT,
         fontSize: TIMER_SIZE,
-        fontStyle: 'bold',
         color: TIMER_COLOR,
         stroke: TIMER_STROKE,
-        strokeThickness: 6,
+        strokeThickness: 4,
       })
-      .setOrigin(0.5, 0)
+      .setOrigin(0.5)
+      .setResolution(2);
+
+    this.container = scene.add
+      .container(GAME_W / 2, 0, [bg, icon, this.text])
       .setDepth(TIMER_DEPTH)
-      .setResolution(2)
       .setVisible(false);
 
     this.layout();
@@ -56,12 +63,13 @@ export class PlanTimer {
 
   stop(): void {
     this.cancel();
-    this.text.setVisible(false);
+    this.container.setVisible(false);
   }
 
   layout(): void {
     const { top } = getVisibleArea(this.scene);
-    this.text.setPosition(GAME_W / 2, top + TIMER_MARGIN_TOP);
+    // Posicionado à direita dos botões Play/Pause (área livre acima do herói, sem cobrir o editor)
+    this.container.setPosition(236, top + TIMER_MARGIN_TOP + 38);
   }
 
   private cancel(): void {
@@ -71,15 +79,15 @@ export class PlanTimer {
 
   private show(seconds: number): void {
     this.text
-      .setText(String(seconds))
-      .setColor(seconds <= TIMER_WARN_AT_S ? TIMER_WARN_COLOR : TIMER_COLOR)
-      .setVisible(true);
+      .setText(`${seconds}s`)
+      .setColor(seconds <= TIMER_WARN_AT_S ? TIMER_WARN_COLOR : TIMER_COLOR);
+    this.container.setVisible(true);
   }
 
   private update(): void {
     if (!this.event) return;
 
     const seconds = Math.max(0, Math.ceil(this.event.getRemainingSeconds()));
-    if (this.text.text !== String(seconds)) this.show(seconds);
+    if (this.text.text !== `${seconds}s`) this.show(seconds);
   }
 }

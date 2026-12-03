@@ -2,8 +2,11 @@
 export const GAME_W = 1280;
 export const GAME_H = 720;
 
+// Fonte global do jogo (Good Dog Plain com suporte a acentos do português)
+export const GAME_FONT = "'Good Dog Plain', 'Comic Sans MS', system-ui, sans-serif";
+
 // Geral
-export const HOVER_SCALE = 1.08;
+export const HOVER_SCALE = 1.06;
 
 // Telemetria
 export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8001';
@@ -58,11 +61,11 @@ export const TAB_X_OFFSET = -14;
 export const TAB_GAP = 28;
 export const TAB_PAD_Y = 70;
 export const TAB_LABEL_GAP = 4;
-export const TAB_LABEL_H = 14;
+export const TAB_LABEL_H = 16;
 export const TAB_ITEM_H = TAB_ICON_SIZE + TAB_LABEL_GAP + TAB_LABEL_H;
-export const TAB_LABEL_FONT = 'Arial, sans-serif';
-export const TAB_LABEL_SIZE = '12px';
-export const TAB_LABEL_COLOR = '#2b2118';
+export const TAB_LABEL_FONT = GAME_FONT;
+export const TAB_LABEL_SIZE = '15px';
+export const TAB_LABEL_COLOR = '#2b2019';
 export const TAB_SELECTED_SCALE = 1.12;
 export const TAB_IDLE_ALPHA = 0.6;
 export const TAB_LABEL_IDLE_ALPHA = 0.7;
@@ -98,9 +101,9 @@ export const CBLOCK_HEADER_HEIGHT = 42;
 // Título
 export const WORKSPACE_TITLE_X = 40;
 export const WORKSPACE_TITLE_Y = 36;
-export const WORKSPACE_TITLE_SIZE = '34px';
-export const WORKSPACE_TITLE_COLOR = '#4a4242';
-export const WORKSPACE_TITLE_FONT = 'Georgia, serif';
+export const WORKSPACE_TITLE_SIZE = '38px';
+export const WORKSPACE_TITLE_COLOR = '#4a403b';
+export const WORKSPACE_TITLE_FONT = GAME_FONT;
 
 // Botão de reiniciar
 export const RESTART_H = 64;
@@ -120,13 +123,13 @@ export const ENEMY_STOP_X = 520;
 export const ENEMY_STOP_X_F02 = 680;
 
 // Timer
-export const TIMER_FONT = 'Georgia, serif';
-export const TIMER_SIZE = '64px';
-export const TIMER_COLOR = '#2b2118';
-export const TIMER_WARN_COLOR = '#b3261e';
-export const TIMER_STROKE = '#f3efe6';
+export const TIMER_FONT = GAME_FONT;
+export const TIMER_SIZE = '54px';
+export const TIMER_COLOR = '#2b2019';
+export const TIMER_WARN_COLOR = '#b7423c';
+export const TIMER_STROKE = '#fde3cb';
 export const TIMER_WARN_AT_S = 5;
-export const TIMER_MARGIN_TOP = 12;
+export const TIMER_MARGIN_TOP = 14;
 export const TIMER_DEPTH = 600;
 
 // Morte do inimigo
@@ -141,21 +144,21 @@ export const HERO_FADE_MS = ENEMY_FADE_MS;
 export const DEATH_DEPTH = 900;
 export const DEATH_VEU_COLOR = 0x1a1410;
 export const DEATH_VEU_ALPHA = 0.72;
-export const DEATH_PANEL_W = 520;
-export const DEATH_PANEL_H = 260;
-export const DEATH_PANEL_COLOR = 0xf3efe6;
+export const DEATH_PANEL_W = 560;
+export const DEATH_PANEL_H = 360;
+export const DEATH_PANEL_COLOR = 0xd7c8c0;
 export const DEATH_PANEL_RADIUS = 18;
-export const DEATH_BORDER_COLOR = 0x8c3b3b;
+export const DEATH_BORDER_COLOR = 0x4a403b;
 export const DEATH_BORDER_W = 4;
-export const DEATH_TITLE = 'Você morreu';
-export const DEATH_TITLE_SIZE = '46px';
-export const DEATH_TITLE_COLOR = '#8c3b3b';
+export const DEATH_TITLE = 'Você perdeu';
+export const DEATH_TITLE_SIZE = '74px';
+export const DEATH_TITLE_COLOR = '#d94b43';
 export const DEATH_SUBTITLE = 'O inimigo derrubou o guerreiro.';
-export const DEATH_SUBTITLE_SIZE = '20px';
-export const DEATH_SUBTITLE_COLOR = '#4a4242';
-export const DEATH_FONT = 'Georgia, serif';
-export const DEATH_BUTTON_LABEL = 'Tentar de novo';
-export const DEATH_BUTTON_SIZE = '24px';
-export const DEATH_BUTTON_COLOR = '#ffffff';
-export const DEATH_BUTTON_BG = '#8c3b3b';
+export const DEATH_SUBTITLE_SIZE = '27px';
+export const DEATH_SUBTITLE_COLOR = '#2b2019';
+export const DEATH_FONT = GAME_FONT;
+export const DEATH_BUTTON_LABEL = 'Tentar novamente';
+export const DEATH_BUTTON_SIZE = '26px';
+export const DEATH_BUTTON_COLOR = '#fde3cb';
+export const DEATH_BUTTON_BG = '#b7544b';
 export const DEATH_FADE_MS = 220;

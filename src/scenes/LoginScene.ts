@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { GAME_H, GAME_W } from '../config';
 import { AddBackground } from '../game/AddBackground';
+import { setProgressUser } from '../model/progress';
 import { login } from '../telemetry/auth';
 import { telemetry } from '../telemetry/telemetry';
 import { getVisibleArea } from '../utils/viewport';
@@ -24,7 +25,21 @@ export class LoginScene extends Phaser.Scene {
       this.overlay?.remove();
     });
 
+    this.aplicarTemaSalvo();
     this.overlay = this.montarFormulario();
+  }
+
+  private aplicarTemaSalvo(): void {
+    try {
+      const salvo = localStorage.getItem('wua.tema');
+      if (salvo) document.documentElement.dataset.tema = salvo;
+    } catch {
+      /* ignore */
+    }
+  }
+
+  private temaEscuro(): boolean {
+    return document.documentElement.dataset.tema === 'escuro';
   }
 
   private fitCamera(): void {
@@ -41,35 +56,67 @@ export class LoginScene extends Phaser.Scene {
 
   private montarFormulario(): HTMLDivElement {
     const overlay = document.createElement('div');
-    overlay.style.cssText =
-      'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;' +
-      'background:rgba(20,18,16,0.55);z-index:10;font-family:Arial,sans-serif;';
+    overlay.className = 'wua-overlay';
 
     overlay.innerHTML = `
-      <form style="background:#f3efe6;padding:32px;border-radius:12px;width:300px;
-                   display:flex;flex-direction:column;gap:12px;">
-        <h2 style="margin:0;color:#2b2118;">Entrar</h2>
-        <input name="usuario" placeholder="Usuário" autocomplete="username" required
-               style="padding:10px;font-size:16px;" />
-        <input name="senha" type="password" placeholder="Senha"
-               autocomplete="current-password" required style="padding:10px;font-size:16px;" />
-        <button type="submit" style="padding:10px;font-size:16px;cursor:pointer;">Entrar</button>
-        <p data-erro style="margin:0;color:#a33;min-height:20px;font-size:14px;"></p>
-      </form>`;
+      <div class="wua-overlay-topo">
+        <button type="button" class="wua-btn wua-btn--gray wua-btn--sm" data-btn-tema></button>
+      </div>
+      <img src="/assets/logo.png" alt="While Under Attack" class="wua-logo" />
+      <form class="wua-panel" novalidate>
+        <h1 class="wua-titulo">Entrar</h1>
+        <p class="wua-sub">Use sua conta para jogar e salvar seu progresso.</p>
+        <svg class="wua-divider" viewBox="0 0 340 10" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M 4 5.2 Q 86 4.1, 170 5.3 Q 254 6.1, 336 4.9"
+                fill="none" stroke="var(--game-line)" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <div>
+          <label class="wua-label" for="wua-user">Usuário</label>
+          <input id="wua-user" class="wua-input" name="usuario" placeholder="Seu usuário" autocomplete="username" required autofocus />
+        </div>
+        <div>
+          <label class="wua-label" for="wua-pass">Senha</label>
+          <input id="wua-pass" class="wua-input" name="senha" type="password" placeholder="Sua senha" autocomplete="current-password" required />
+        </div>
+        <p data-erro class="wua-erro" role="alert"></p>
+        <button type="submit" class="wua-btn wua-btn--block">Entrar</button>
+      </form>
+      <img src="/ui-novo/decoracao/vegetacao_e_pedras_canto_inferior_esquerdo.png"
+           alt="" aria-hidden="true" class="wua-decor" />`;
+
+    const btnTema = overlay.querySelector('[data-btn-tema]') as HTMLButtonElement;
+    const atualizarRotuloTema = () => {
+      btnTema.textContent = this.temaEscuro() ? 'Modo claro' : 'Modo escuro';
+    };
+    atualizarRotuloTema();
+    btnTema.addEventListener('click', () => {
+      const proximo = this.temaEscuro() ? 'claro' : 'escuro';
+      document.documentElement.dataset.tema = proximo;
+      try { localStorage.setItem('wua.tema', proximo); } catch { /* ignore */ }
+      atualizarRotuloTema();
+    });
 
     const form = overlay.querySelector('form') as HTMLFormElement;
     const erro = overlay.querySelector('[data-erro]') as HTMLParagraphElement;
-    const botao = overlay.querySelector('button') as HTMLButtonElement;
+    const botao = overlay.querySelector('button[type="submit"]') as HTMLButtonElement;
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const dados = new FormData(form);
+      const usuario = String(dados.get('usuario') ?? '').trim();
+      const senha = String(dados.get('senha') ?? '');
+      if (!usuario || !senha) {
+        erro.textContent = 'Preencha usuário e senha.';
+        return;
+      }
+
       botao.disabled = true;
       botao.textContent = 'Entrando...';
       erro.textContent = '';
 
       try {
-        const sessao = await login(String(dados.get('usuario')), String(dados.get('senha')));
+        const sessao = await login(usuario, senha);
+        setProgressUser(sessao.jogador_id);
         if (sessao.perfil === 'jogador') {
           telemetry.iniciarSessao(sessao.token, sessao.jogador_id);
         }

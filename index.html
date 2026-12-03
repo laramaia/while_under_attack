@@ -2,24 +2,309 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>While Under Attack</title>
+    <link rel="icon" type="image/png" href="/ui-novo/icones/icone_bandeira_vermelho.png" />
+    <link rel="preload" href="/ui-novo/fonts/GoodDog-Plain-Portuguese.woff2?v=2" as="font" type="font/woff2" crossorigin />
     <style>
-      /* Remove margens da página e pinta o fundo de cinza escuro/preto */
+      @font-face {
+        font-family: 'Good Dog Plain';
+        src:
+          url('/ui-novo/fonts/GoodDog-Plain-Portuguese.woff2?v=2') format('woff2'),
+          url('/ui-novo/fonts/GoodDog-Plain-Portuguese.ttf?v=2') format('truetype');
+        font-weight: 100 900;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      :root {
+        --game-font: 'Good Dog Plain', 'Comic Sans MS', system-ui, sans-serif;
+        --game-ink: #2b2019;
+        --game-ink-2: #4a392e;
+        --game-border: #4a403b;
+        --game-input-bg: #ede3da;
+        --game-erro: #a13430;
+        --game-line: #a89a93;
+        --game-panel-filter: none;
+        --game-btn-adjust: brightness(1);
+        --game-decor-filter: none;
+        --game-overlay-bg: rgba(20, 15, 11, 0.42);
+        --game-btn-text: #fde3cb;
+        --game-btn-gray-text: #e4dad1;
+        --game-btn-shadow: 0 2px 2px rgba(34, 22, 17, 0.72), 0 0 1px rgba(34, 22, 17, 0.85);
+      }
+
+      :root[data-tema="escuro"] {
+        --game-ink: #f6efe7;
+        --game-ink-2: #dcd0c4;
+        --game-border: #8a786c;
+        --game-input-bg: #28201b;
+        --game-erro: #f07a74;
+        --game-line: rgba(215, 200, 192, 0.28);
+        --game-panel-filter: brightness(0.35) contrast(1.22) saturate(0.92);
+        --game-btn-adjust: brightness(0.88) contrast(1.06);
+        --game-decor-filter: brightness(0.58) contrast(1.08);
+        --game-overlay-bg: rgba(14, 10, 7, 0.68);
+      }
+
+      * { box-sizing: border-box; }
+
       html, body {
         margin: 0;
         padding: 0;
         width: 100%;
         height: 100%;
-        background-color: #111111; /* Cor de fundo nas laterais */
+        background-color: #111111;
+        font-family: var(--game-font);
         overflow: hidden;
       }
-      /* Centraliza o jogo perfeitamente na tela */
+
       #game {
         width: 100%;
         height: 100%;
         display: flex;
         justify-content: center;
         align-items: center;
+      }
+
+      /* =====================================================================
+         Overlays HTML do jogo (LoginScene e modais de confirmacao)
+         Mesmo visual desenhado a mao do login do dashboard (bi/dashboard/index.html)
+         ===================================================================== */
+
+      .wua-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        padding: 68px 16px 40px;
+        background: var(--game-overlay-bg);
+        backdrop-filter: blur(2px);
+        font-family: var(--game-font);
+        overflow-y: auto;
+      }
+
+      .wua-overlay-topo {
+        position: fixed;
+        top: 14px;
+        right: 20px;
+        z-index: 25;
+        max-width: calc(100vw - 32px);
+      }
+
+      .wua-logo {
+        width: min(240px, 68vw);
+        height: auto;
+        filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+      }
+
+      .wua-panel {
+        position: relative;
+        isolation: isolate;
+        width: min(410px, 94vw);
+        padding: 26px 30px 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        color: var(--game-ink);
+      }
+
+      .wua-panel::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        box-sizing: border-box;
+        border-style: solid;
+        border-color: transparent;
+        border-image-source: url('/ui-novo/painel/painel_grande_esquerda_inferior.png');
+        border-image-slice: 48 fill;
+        border-image-width: 13px;
+        border-image-repeat: stretch;
+        filter: var(--game-panel-filter);
+        transition: filter 0.25s ease;
+      }
+
+      /* Titulo em texto puro — sem banner ou botao atras (identico ao login do dashboard) */
+      .wua-titulo {
+        margin: 0 0 2px;
+        text-align: center;
+        font-family: var(--game-font);
+        font-size: 40px;
+        font-weight: 400;
+        line-height: 1.1;
+        letter-spacing: 0.03em;
+        color: var(--game-ink);
+      }
+
+      .wua-sub {
+        margin: 0;
+        font-size: 17px;
+        line-height: 1.3;
+        color: var(--game-ink-2);
+        text-align: center;
+      }
+
+      .wua-divider {
+        width: 100%;
+        height: 10px;
+        display: block;
+      }
+
+      .wua-label {
+        display: block;
+        font-size: 17px;
+        color: var(--game-ink);
+        margin-bottom: 4px;
+      }
+
+      .wua-input {
+        width: 100%;
+        min-height: 44px;
+        padding: 8px 13px;
+        font-family: var(--game-font);
+        font-size: 18px;
+        letter-spacing: 0.02em;
+        color: var(--game-ink);
+        background: var(--game-input-bg);
+        border: 2.5px solid var(--game-border);
+        border-radius: 9px 11px 8px 10px;
+        box-shadow: inset 0 2px 0 rgba(74, 64, 59, 0.08);
+        outline: none;
+      }
+
+      .wua-input::placeholder {
+        color: var(--game-ink-2);
+        opacity: 0.75;
+      }
+
+      .wua-input:focus-visible {
+        outline: 3px solid #ffe799;
+        outline-offset: 2px;
+      }
+
+      .wua-erro {
+        margin: 0;
+        min-height: 20px;
+        font-size: 16.5px;
+        color: var(--game-erro);
+        text-align: center;
+      }
+
+      .wua-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 4px;
+      }
+
+      /* Botoes em 2 estados: pedra vermelha (principal) e pedra cinza (secundario) */
+      .wua-btn {
+        position: relative;
+        isolation: isolate;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 6px 22px 13px;
+        border: none;
+        background: transparent;
+        font-family: var(--game-font);
+        font-size: 20px;
+        line-height: 1.1;
+        letter-spacing: 0.03em;
+        color: var(--game-btn-text);
+        text-shadow: var(--game-btn-shadow);
+        cursor: pointer;
+        user-select: none;
+        white-space: nowrap;
+        transition: transform 0.12s ease;
+      }
+
+      .wua-btn--block { width: 100%; min-height: 48px; font-size: 21px; }
+
+      .wua-btn--sm {
+        min-height: 44px;
+        padding: 6px 16px 12px;
+        font-size: 16.5px;
+      }
+
+      .wua-btn::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        box-sizing: border-box;
+        border-style: solid;
+        border-color: transparent;
+        border-image-source: url('/ui-novo/botoes_novos/botao_jogar_vazio.png');
+        border-image-slice: 38 72 70 72 fill;
+        border-image-width: 8px 16px 14px 16px;
+        border-image-repeat: stretch;
+        filter: var(--game-btn-adjust);
+        transition: filter 0.15s ease;
+      }
+
+      .wua-btn--gray {
+        color: var(--game-btn-gray-text);
+        padding: 7px 22px 13px;
+      }
+
+      .wua-btn--gray.wua-btn--sm {
+        padding: 6px 16px 12px;
+      }
+
+      .wua-btn--gray::before {
+        border-image-source: url('/ui-novo/botoes_novos/botao_continuar_vazio.png');
+        border-image-slice: 46 135 64 70 fill;
+        border-image-width: 11px 30px 13px 15px;
+        filter: var(--game-btn-adjust);
+      }
+
+      .wua-btn--gray.wua-btn--sm::before {
+        border-image-width: 9px 24px 11px 13px;
+      }
+
+      .wua-btn:hover:not(:disabled) { transform: translateY(-1px); }
+      .wua-btn:hover:not(:disabled)::before { filter: var(--game-btn-adjust) brightness(1.09); }
+      .wua-btn:active:not(:disabled) { transform: translateY(2px); }
+      .wua-btn:active:not(:disabled)::before { filter: var(--game-btn-adjust) brightness(0.90); }
+      .wua-btn:disabled { cursor: not-allowed; opacity: 0.72; transform: none; }
+      .wua-btn:disabled::before { filter: grayscale(0.85) brightness(0.82); }
+      .wua-btn:focus-visible { outline: 3px solid #ffe799; outline-offset: 2px; }
+
+      .wua-decor {
+        position: fixed;
+        left: 0;
+        bottom: 0;
+        width: clamp(120px, 13.5vw, 195px);
+        height: auto;
+        pointer-events: none;
+        user-select: none;
+        z-index: 21;
+        filter: var(--game-decor-filter);
+        transition: filter 0.25s ease;
+      }
+
+      @media (max-width: 900px), (max-height: 620px) {
+        .wua-decor { display: none; }
+      }
+
+      @media (max-width: 520px) {
+        .wua-overlay-topo {
+          top: 12px;
+          right: 14px;
+        }
+        .wua-panel {
+          padding: 20px 18px 22px;
+        }
       }
     </style>
   </head>

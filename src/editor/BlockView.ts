@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { BLOCK_W } from '../config';
+import { BLOCK_W, GAME_FONT } from '../config';
 import { BlockTemplate } from '../model/BlockTemplate';
 
 export class BlockView extends Phaser.GameObjects.Container {
@@ -42,11 +42,10 @@ export class BlockView extends Phaser.GameObjects.Container {
     }
 
     this.labelText = this.scene.add.text(24, shape === 'c-block' ? 16 : this.height / 2, label, {
-      fontFamily: 'Arial, sans-serif',
-      fontSize: '20px',
-      fontStyle: 'bold',
-      color: '#2b2118',
-    });
+      fontFamily: GAME_FONT,
+      fontSize: '23px',
+      color: '#2b2019',
+    }).setResolution(2);
 
     if (shape !== 'c-block') {
       this.labelText.setOrigin(0, 0.5);
