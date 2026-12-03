@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { GAME_FONT, GAME_H, GAME_W } from '../config';
 import { AddBackground } from '../game/AddBackground';
-import { LEVELS } from '../model/level';
+import { LEVELS, rotuloDaFase } from '../model/level';
 import { clearProgress, getSavedProgress } from '../model/progress';
 import { createNineSlicePanel } from '../ui/HandUi';
 
@@ -67,7 +67,7 @@ export class StartScene extends Phaser.Scene {
       const chipBg = createNineSlicePanel(this, 0, 0, 210, 44, 'ui_panel_sm');
       const flag = this.add.image(-74, 0, 'ui_icone_bandeira').setDisplaySize(28, 28);
       const chipLabel = this.add
-        .text(12, 0, `Progresso: ${saved.faseId}`, {
+        .text(12, 0, rotuloDaFase(saved.faseId), {
           fontFamily: GAME_FONT,
           fontSize: '21px',
           color: '#2b2019',
@@ -143,7 +143,7 @@ export class StartScene extends Phaser.Scene {
                 fill="none" stroke="var(--game-line)" stroke-width="1.8" stroke-linecap="round" />
         </svg>
         <p class="wua-sub">
-          Você tem progresso salvo na fase <strong>${faseSalva}</strong>.
+          Você parou na <strong>${rotuloDaFase(faseSalva)}</strong>.
           Iniciar do começo vai apagar o ponto salvo atual.
         </p>
         <div class="wua-actions">
