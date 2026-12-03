@@ -304,44 +304,46 @@ function graficoTravou() {
   if (semDados('g-travou', dados.travou.length ? null
       : 'Nenhuma derrota registrada.')) return;
 
-  const blocos = [...new Set(dados.travou.map((d) => d.bloco))];
-  const porCausa = (causa) => blocos.map((bloco) =>
-    dados.travou.find((d) => d.bloco === bloco && d.causa_derrota === causa)?.derrotas || 0);
+  // RN-008 tem DUAS causas de derrota, e elas sao excludentes: ou o programa
+  // chegou ao fim com o inimigo vivo, ou a execucao parou num bloco. Antes
+  // elas vinham empilhadas dentro de uma categoria que era o bloco -- e como
+  // o bloco nunca vem preenchido numa derrota, a unica categoria possivel era
+  // "(programa acabou antes)", com "Parou num bloco" empilhado dentro dela.
+  // Agora cada barra e um caso, dito por extenso, e o nome do bloco so
+  // aparece quando a EV-05 de fato mandou qual era.
+  const rotulo = (d) => {
+    if (d.causa_derrota === 'programa_curto') return 'O programa acabou antes';
+    if (d.bloco) return `Parou em “${nomeDeBloco(d.bloco)}”`;
+    return 'Parou num bloco (qual, o jogo ainda não informa)';
+  };
 
-  const corBloco = cor('--serie-1');
+  const linhas = [...dados.travou].sort((a, b) => b.derrotas - a.derrotas);
   const corCurto = cor('--serie-2');
+  const corBloco = cor('--serie-1');
   const pAzul = assetsGraficos.pecas.azulEscura;
   const pLaranja = assetsGraficos.pecas.laranja;
   const esc = eixos({ valorEm: 'x', tituloValor: 'derrotas' });
 
+  // uma serie so: a cor distingue a causa, e a barra nao se divide em nada
+  const pecaDe = (d) => (d.causa_derrota === 'programa_curto' ? pLaranja : pAzul);
+  const corDe = (d) => (d.causa_derrota === 'programa_curto' ? corCurto : corBloco);
+  const temPecas = linhas.every((d) => pecaDe(d));
+
   desenhar('g-travou', {
     type: 'bar',
     data: {
-      labels: blocos.map((b) => (b.startsWith('(') ? b : nomeDeBloco(b))),
+      labels: linhas.map(rotulo),
       datasets: [
         {
-          label: CAUSAS.parou_em_bloco,
-          data: porCausa('parou_em_bloco'),
-          backgroundColor: pAzul ? 'rgba(0,0,0,0)' : corBloco,
-          hoverBackgroundColor: pAzul ? 'rgba(0,0,0,0)' : corBloco,
-          borderColor: 'rgba(0,0,0,0)',
-          corLegenda: corBloco,
-          pecasBarra: pAzul,
-          empilhado: true,
-          pointStyle: assetsGraficos.marcadorAzulEscuroB || 'circle',
-          ...EMPILHADA, ...BARRA_H,
-        },
-        {
-          label: CAUSAS.programa_curto,
-          data: porCausa('programa_curto'),
-          backgroundColor: pLaranja ? 'rgba(0,0,0,0)' : corCurto,
-          hoverBackgroundColor: pLaranja ? 'rgba(0,0,0,0)' : corCurto,
+          label: 'Derrotas',
+          data: linhas.map((d) => d.derrotas),
+          backgroundColor: temPecas ? 'rgba(0,0,0,0)' : linhas.map(corDe),
+          hoverBackgroundColor: temPecas ? 'rgba(0,0,0,0)' : linhas.map(corDe),
           borderColor: 'rgba(0,0,0,0)',
           corLegenda: corCurto,
-          pecasBarra: pLaranja,
-          empilhado: true,
-          pointStyle: assetsGraficos.marcadorLaranja || 'circle',
-          ...EMPILHADA, ...BARRA_H,
+          pecasBarra: null,
+          pecasPorBarra: linhas.map(pecaDe),
+          ...BARRA_H,
         },
       ],
     },
@@ -349,12 +351,12 @@ function graficoTravou() {
       indexAxis: 'y',
       layout: { padding: { top: 4, right: 12, left: 2, bottom: 0 } },
       plugins: {
-        legend: { display: true, position: 'bottom' },
+        legend: { display: false },
         tooltip: {
           callbacks: {
             labelColor: (ctx) => ({
               borderColor: '#4a403b',
-              backgroundColor: ctx.dataset.corLegenda || corCurto,
+              backgroundColor: corDe(linhas[ctx.dataIndex]),
               borderWidth: 1,
               borderRadius: 3,
             }),
@@ -362,8 +364,8 @@ function graficoTravou() {
         },
       },
       scales: {
-        x: { ...esc.x, stacked: true },
-        y: { ...esc.y, stacked: true },
+        x: { ...esc.x },
+        y: { ...esc.y },
       },
     },
   });

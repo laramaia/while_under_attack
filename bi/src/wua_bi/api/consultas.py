@@ -113,9 +113,17 @@ order by f.ordem, t.numero_tentativa
 
 # RN-008: onde o jogador trava. Separa as duas causas de derrota e, quando a
 # execucao parou num bloco, diz em qual TIPO de bloco foi.
+#
+# O `bloco` sai NULO quando a EV-05 nao trouxe `bloco_em_execucao_id`. Antes
+# havia aqui um `coalesce(..., '(programa acabou antes)')`, e era ele que
+# produzia a tela sem sentido: como o bloco nunca vem preenchido numa derrota,
+# TODA linha virava essa categoria, e dentro dela o grafico ainda empilhava
+# "parou num bloco" -- uma barra chamada "o programa acabou antes" dividida em
+# "parou num bloco". Quem decide como chamar cada caso e a tela, que tem as
+# duas causas na mao; a consulta devolve o dado como ele e.
 ONDE_TRAVOU = """
 select
-    coalesce(t.bloco_em_execucao_tipo, '(programa acabou antes)') as bloco,
+    t.bloco_em_execucao_tipo as bloco,
     t.causa_derrota,
     count(*) as derrotas
 from gold.fato_tentativa t
@@ -173,7 +181,14 @@ select
     (select count(*) from gold.fato_progresso_fase where concluida)  as fases_concluidas,
     (select round(avg(eficiencia_codigo), 2)
        from gold.fato_progresso_fase where concluida)                as eficiencia_media,
-    (select count(*) from silver.sessao)                             as sessoes
+    (select count(*) from silver.sessao)                             as sessoes,
+    -- RN-013: "partidas" so quer dizer alguma coisa se a pessoa jogou. A
+    -- telemetria abre sessao nova a cada volta de foco da aba (trocar de
+    -- janela, abrir o painel ao lado do jogo), entao silver.sessao conta
+    -- muito mais que partida: hoje, 2 de cada 3 sessoes nao tem uma tentativa
+    -- sequer. O card usa este segundo numero; o primeiro fica porque e o
+    -- volume bruto de sessao e serve para a conferencia do ETL.
+    (select count(distinct session_id) from silver.tentativa)        as sessoes_com_tentativa
 """
 
 # O funil: quantos jogadores chegaram a cada fase e quantos concluiram.
@@ -282,16 +297,24 @@ order by j.nome_exibicao, f.ordem
 
 # Quais tipos de bloco mais aparecem nas derrotas, somando todos os jogadores.
 # Indica qual conceito a fase esta explicando mal.
+#
+# So entram derrotas em que a EV-05 disse QUAL bloco estava executando. Sem
+# esse filtro a tabela listava as cinco fases com o mesmo texto fixo
+# "(programa acabou antes)" na coluna Bloco, que e a unica resposta possivel
+# quando o bloco vem nulo -- ou seja, uma tabela de uma coluna so, sempre
+# igual, respondendo a pergunta errada. Quando nao houver nenhuma linha, a
+# tela diz que o dado ainda nao chega, em vez de fingir que chega.
 BLOCOS_PROBLEMATICOS = """
 select
     f.fase_id,
     f.titulo,
-    coalesce(t.bloco_em_execucao_tipo, '(programa acabou antes)') as bloco,
+    t.bloco_em_execucao_tipo as bloco,
     count(*) as derrotas
 from gold.fato_tentativa t
 join gold.dim_fase f on f.fase_sk = t.fase_sk
 join gold.dim_resultado r on r.resultado_sk = t.resultado_sk
 where r.resultado = 'derrota'
+  and t.bloco_em_execucao_tipo is not null
 group by f.fase_id, f.titulo, 3
 order by derrotas desc
 limit 20

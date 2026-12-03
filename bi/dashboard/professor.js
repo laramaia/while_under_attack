@@ -125,7 +125,7 @@ function numeros() {
       imagem: 'ui-novo/icones/icone_somatorio_roxo.png',
       tom: 'condicional',
       valor: num(r.tentativas),
-      apoio: `em ${num(r.sessoes)} partidas`,
+      apoio: `em ${num(r.sessoes_com_tentativa ?? r.sessoes)} partidas`,
     }),
     kpi({
       rotulo: 'Travados',
@@ -548,9 +548,13 @@ function tabelaJogadores() {
 
   document.querySelector('#t-jogadores').innerHTML = `
     <thead><tr>
-      <th>Jogador</th><th class="num">Fases concluídas</th><th class="num">Chegou até</th>
-      <th class="num">Tentativas</th><th class="num">Média até vencer</th>
-      <th class="num">Eficiência</th><th class="num">Última atividade</th>
+      <th>Jogador</th>
+      <th class="num" title="Fases concluídas">Vencidas</th>
+      <th class="num" title="Fase mais longe que alcançou">Chegou até</th>
+      <th class="num">Tentativas</th>
+      <th class="num" title="Média de tentativas até vencer">Média</th>
+      <th class="num">Eficiência</th>
+      <th class="num" title="Última atividade">Última</th>
     </tr></thead><tbody>${linhas}</tbody>`;
 }
 
@@ -560,13 +564,37 @@ function tabelaBlocos() {
     titulo.innerHTML = `${iconeComposto('roxo', 'blocos', 'sm')} <span>Em que bloco a turma empaca</span>`;
   }
 
+  const alvo = document.querySelector('#t-blocos');
+
+  // A consulta so traz derrota em que a EV-05 disse qual bloco estava
+  // executando. Enquanto o jogo nao mandar esse campo nas derrotas, a resposta
+  // honesta e dizer que o dado nao chegou -- e nao repetir "(programa acabou
+  // antes)" em cinco linhas como se fosse um achado sobre a turma.
+  if (!base.blocos.length) {
+    alvo.innerHTML = '';
+    const cartao = alvo.closest('.cartao');
+    let aviso = cartao.querySelector('.vazio-blocos');
+    if (!aviso) {
+      aviso = document.createElement('p');
+      aviso.className = 'vazio vazio-blocos';
+      alvo.after(aviso);
+    }
+    aviso.textContent = 'Nenhuma derrota registrou em que bloco a execução parou. '
+      + 'O jogo só envia esse campo quando a execução para num bloco, e isso '
+      + 'ainda não chegou ao banco.';
+    return;
+  }
+
+  const aviso = document.querySelector('.vazio-blocos');
+  if (aviso) aviso.remove();
+
   const linhas = base.blocos.map((b) => `<tr>
       <td>${formatarTituloFase(b.titulo || b.fase_id)}</td>
-      <td>${b.bloco.startsWith('(') ? b.bloco : nomeDeBloco(b.bloco)}</td>
+      <td>${nomeDeBloco(b.bloco)}</td>
       <td class="num">${b.derrotas}</td>
     </tr>`).join('');
 
-  document.querySelector('#t-blocos').innerHTML = `
+  alvo.innerHTML = `
     <thead><tr><th>Fase</th><th>Bloco</th><th class="num">Derrotas</th></tr></thead>
     <tbody>${linhas}</tbody>`;
 }
