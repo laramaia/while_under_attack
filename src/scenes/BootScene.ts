@@ -27,14 +27,39 @@ export class BootScene extends Phaser.Scene {
 
   create(): void {
     this.createAnimations();
-    this.scene.start('LoginScene');
+    const go = () => this.scene.start('LoginScene');
+    if (document.fonts?.load) {
+      Promise.race([
+        document.fonts.load('28px "Good Dog Plain"'),
+        new Promise((resolve) => setTimeout(resolve, 1200)),
+      ]).finally(go);
+    } else {
+      go();
+    }
   }
 
   private loadAssets(): void {
     this.load.image('background', 'assets/background.png');
+    this.load.image('logo', 'assets/logo.png');
     this.load.image('panel_palette', 'assets/ui/panel/panel_palette.png');
     this.load.image('panel_workspace', 'assets/ui/panel/panel_workspace.png');
     this.load.image('panel_arrow', 'assets/ui/panel/panel_arrow.png');
+
+    // Novos assets de UI desenhados à mão (ui-novo/)
+    this.load.image('ui_panel_lt', 'ui-novo/painel/painel_grande_esquerda_superior.png');
+    this.load.image('ui_panel_rt', 'ui-novo/painel/painel_grande_direita_superior.png');
+    this.load.image('ui_panel_sm', 'ui-novo/painel/cabecalho_quadrado_pequeno.png');
+    this.load.image('ui_banner_lg', 'ui-novo/banners/banner_vermelho_grande.png');
+    this.load.image('ui_banner_sm', 'ui-novo/banners/banner_vermelho_pequeno.png');
+    this.load.image('ui_btn_jogar_vazio', 'ui-novo/botoes_novos/botao_jogar_vazio.png');
+    this.load.image('ui_btn_jogar_texto', 'ui-novo/botoes_novos/botao_jogar_com_texto.png');
+    this.load.image('ui_btn_continuar_vazio', 'ui-novo/botoes_novos/botao_continuar_vazio.png');
+    this.load.image('ui_btn_continuar_texto', 'ui-novo/botoes_novos/botao_continuar_com_texto.png');
+    this.load.image('ui_icone_relogio', 'ui-novo/icones/icone_relogio_amarelo.png');
+    this.load.image('ui_icone_bandeira', 'ui-novo/icones/icone_bandeira_vermelho.png');
+    this.load.image('ui_check_verde', 'ui-novo/indicadores/check_verde.png');
+    this.load.image('ui_circulo_verde', 'ui-novo/icones/base_vazia/circulo_vazio_verde.png');
+
     this.load.image(
       'hero_idle',
       'assets/characters/hero/hero_idle.png',
