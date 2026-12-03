@@ -279,9 +279,30 @@ export function carregando(ligado) {
   document.body.classList.toggle('carregando', ligado);
 }
 
+/**
+ * Dia e mes de uma data vinda da API.
+ *
+ * Trata os dois formatos que chegam aqui, que o `new Date()` NAO trata do
+ * mesmo jeito:
+ *
+ *   - timestamp com hora e fuso (`ultima_atividade`, `ultimo_etl`) -- o
+ *     navegador converte para o fuso local, que e o que queremos;
+ *   - data pura, `YYYY-MM-DD` (a serie diaria de `/professor/atividade`) --
+ *     o navegador le como meia-noite UTC e, em UTC-3, isso cai no dia
+ *     anterior. Era por isso que o grafico Atividade da turma mostrava
+ *     `18/11` para o dia `2026-11-19`, o dia inteiro deslocado.
+ *
+ * Para a data pura montamos o Date pelos tres numeros, que nasce no fuso
+ * local e nao desloca.
+ */
 export function formatarData(iso) {
   if (!iso) return '—';
-  return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+  const soData = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso).trim());
+  const data = soData
+    ? new Date(Number(soData[1]), Number(soData[2]) - 1, Number(soData[3]))
+    : new Date(iso);
+  if (Number.isNaN(data.getTime())) return '—';
+  return data.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
 }
 
 const rotulosDeBloco = new Map();
@@ -706,12 +727,19 @@ export const barrasIlustradasPlugin = {
     } else {
       // Barras simples ou agrupadas (1 segmento por barra -> base + meio + topo)
       chart.data.datasets.forEach((ds, dsIndex) => {
-        const familia = ds.pecasBarra;
-        if (!familia) return;
+        // `pecasPorBarra` deixa uma serie so pintar cada barra com uma familia
+        // diferente. E o que o "Por que voce perdeu" precisa: as duas causas da
+        // RN-008 sao excludentes, entao viram barras irmas numa serie unica, e
+        // nao duas series empilhadas uma dentro da outra.
+        const porBarra = Array.isArray(ds.pecasPorBarra) ? ds.pecasPorBarra : null;
+        const familiaPadrao = ds.pecasBarra;
+        if (!familiaPadrao && !porBarra) return;
         const meta = chart.getDatasetMeta(dsIndex);
         if (meta.hidden) return;
 
         meta.data.forEach((bar, i) => {
+          const familia = porBarra ? porBarra[i] : familiaPadrao;
+          if (!familia) return;
           const valor = Number(ds.data[i]);
           if (!Number.isFinite(valor) || valor <= 0) return;
           const props = bar.getProps(['x', 'y', 'base', 'width', 'height'], false);
@@ -920,17 +948,31 @@ export function comTabela(idCartao, montarTabela) {
   const alvo = cartao.querySelector('.tabela-apoio');
   if (!botao || !alvo) return;
 
+  // A tabela e a ALTERNATIVA ao grafico, nao um acrescimo. Os paineis tem
+  // altura fixa (`html:has(.painel) { overflow: hidden }`), entao abrir a
+  // tabela embaixo do canvas nao cria espaco novo: tira o do grafico. Media
+  // com a tabela aberta: canvas em 46 px no professor e 65 px no jogador --
+  // as barras, a legenda e o eixo somem, e a tabela ainda aparece pela
+  // metade. Trocando um pelo outro, os dois cabem inteiros.
+  const tela = cartao.querySelector('.tela');
+
   botao.onclick = () => {
     const mostrando = !alvo.hidden;
     alvo.hidden = mostrando;
+    if (tela) tela.hidden = !mostrando;
     botao.textContent = mostrando ? 'Ver tabela' : 'Ocultar tabela';
+    botao.setAttribute('aria-expanded', String(!mostrando));
     // 2 estados: quando a tabela esta aberta, o botao fica vermelho (selecionado); fechada, cinza
     botao.classList.toggle('btn--red', !mostrando);
     if (!mostrando) montarTabela(alvo);
     setTimeout(refreshAllHandLines, 80);
   };
 
-  if (!alvo.hidden) montarTabela(alvo);
+  botao.setAttribute('aria-expanded', String(!alvo.hidden));
+  if (!alvo.hidden) {
+    if (tela) tela.hidden = true;
+    montarTabela(alvo);
+  }
 }
 
 export function tabela(alvo, cabecalhos, linhas) {

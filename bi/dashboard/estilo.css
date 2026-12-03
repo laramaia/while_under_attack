@@ -520,9 +520,13 @@ body:has(.painel) {
   overflow: auto;
 }
 
+/* A tabela entra no lugar do grafico (ver `comTabela` em app.js), entao ela
+   fica com o espaco inteiro que era dele em vez dos 150 px de antes, quando
+   as duas coisas dividiam o painel e nenhuma cabia. */
 .tabela-apoio {
   margin-top: 10px;
-  max-height: 150px;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow: auto;
   padding-top: 6px;
 }
@@ -648,6 +652,23 @@ th, td {
   text-align: left;
   padding: 7px 10px;
   border-bottom: 1.5px solid var(--grade);
+}
+
+/* Nas tabelas de 7 colunas dos paineis, so o respiro lateral das celulas
+   passava de 140 px e era ele que empurrava a ultima coluna para fora. */
+.aba-painel .cartao th,
+.aba-painel .cartao td {
+  padding-inline: 6px;
+}
+
+.aba-painel .cartao th:first-child,
+.aba-painel .cartao td:first-child {
+  padding-inline-start: 2px;
+}
+
+.aba-painel .cartao th:last-child,
+.aba-painel .cartao td:last-child {
+  padding-inline-end: 2px;
 }
 
 th {
@@ -893,7 +914,7 @@ body.carregando::after {
   }
 }
 
-@media (max-width: 1020px), (max-height: 620px) {
+@media (max-width: 1100px), (max-height: 620px) {
   html:has(.painel),
   body:has(.painel) {
     height: auto;
