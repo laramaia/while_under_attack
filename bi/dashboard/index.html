@@ -4,53 +4,75 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Entrar · while under_attack</title>
+  <link rel="icon" type="image/png" href="ui-novo/icones/icone_bandeira_vermelho.png">
+  <link rel="preload" href="ui-novo/fonts/GoodDog-Plain-Portuguese.woff2?v=2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="estilo.css">
 </head>
-<body>
-  <!-- O `return false` e a rede de seguranca do login.
+<body class="pagina-login">
+  <div class="login-topo">
+    <button class="btn btn--sm" id="btn-tema" type="button">Modo escuro</button>
+  </div>
 
-       O que trata o submit esta num <script type="module"> que importa o
-       app.js. Se esse import falhar por qualquer motivo -- arquivo em cache
-       de uma versao antiga, caminho errado, rede -- o modulo inteiro nao
-       roda, o listener nunca e registrado, e o formulario faz um GET nativo:
-       a pagina recarrega, nenhum erro aparece e para quem esta usando "nao
-       acontece nada". Foi exatamente o que a equipe relatou.
+  <div class="login-wrap">
+    <img src="assets/logo.png" alt="while under_attack" class="login-logo">
 
-       Com o `return false`, o pior caso deixa de ser silencioso: o navegador
-       nao recarrega, e o aviso abaixo aparece dizendo o que houve. -->
-  <form class="login" id="form-login" onsubmit="return false">
-    <h1>while under_attack</h1>
-    <p class="nota">Entre com a conta que a equipe criou para você.</p>
+    <form class="login panel panel--lb" id="form-login" onsubmit="return false">
+      <h1 class="login-titulo">Entrar</h1>
+      <p class="nota">Entre com a conta que a equipe criou para você.</p>
 
-    <label for="usuario">Usuário</label>
-    <input id="usuario" name="usuario" autocomplete="username" required autofocus>
+      <div class="hand-divider" data-seed="login-div"></div>
 
-    <label for="senha">Senha</label>
-    <input id="senha" name="senha" type="password" autocomplete="current-password" required>
+      <div class="campo">
+        <label for="usuario">Usuário</label>
+        <input class="field-input" id="usuario" name="usuario" placeholder="Seu usuário" autocomplete="username" required autofocus>
+      </div>
 
-    <p class="erro-login" id="erro" role="alert"></p>
-    <button class="acao" type="submit">Entrar</button>
+      <div class="campo">
+        <label for="senha">Senha</label>
+        <input class="field-input" id="senha" name="senha" type="password" placeholder="Sua senha" autocomplete="current-password" required>
+      </div>
 
-    <p class="erro-login" id="sem-script">
-      A página não carregou por completo, então o botão não vai funcionar.
-      Recarregue segurando Shift (ou Cmd+Shift+R) para ignorar o cache.
-    </p>
-  </form>
+      <p class="erro-login" id="erro" role="alert"></p>
+      <button class="btn btn--red btn--block" id="btn-entrar" type="submit">Entrar</button>
+
+      <p class="erro-login" id="sem-script">
+        A página não carregou por completo, então o botão não vai funcionar.
+        Recarregue segurando Shift (ou Cmd+Shift+R) para ignorar o cache.
+      </p>
+    </form>
+  </div>
+
+  <img src="ui-novo/decoracao/vegetacao_e_pedras_canto_inferior_esquerdo.png"
+       alt="" aria-hidden="true" class="decoracao-canto-inferior-esquerdo">
 
   <script type="module">
-    import { guardarSessao, aplicarTemaSalvo } from './app.js';
+    import { guardarSessao, aplicarTemaSalvo, alternarTema, temaEscuro } from './app.js';
+    import { initHandDividers } from './handLines.js';
 
     aplicarTemaSalvo();
+    initHandDividers();
 
-    // Chegou aqui: o modulo carregou e o listener vai ser registrado.
+    const btnTema = document.querySelector('#btn-tema');
+    const atualizarTema = () => {
+      btnTema.textContent = temaEscuro() ? 'Modo claro' : 'Modo escuro';
+    };
+    atualizarTema();
+    btnTema.addEventListener('click', () => {
+      alternarTema();
+      atualizarTema();
+    });
+
     document.querySelector('#sem-script').remove();
 
     const form = document.querySelector('#form-login');
     const erro = document.querySelector('#erro');
+    const btnEntrar = document.querySelector('#btn-entrar');
 
     form.addEventListener('submit', async (evento) => {
       evento.preventDefault();
       erro.textContent = '';
+      btnEntrar.disabled = true;
+      btnEntrar.textContent = 'Entrando...';
 
       try {
         const resposta = await fetch('/api/login', {
@@ -64,19 +86,19 @@
 
         if (!resposta.ok) {
           erro.textContent = 'Usuário ou senha inválidos.';
+          btnEntrar.disabled = false;
+          btnEntrar.textContent = 'Entrar';
           return;
         }
 
         const dados = await resposta.json();
         guardarSessao(dados);
-        // O professor cai direto na visão da turma (RN-005).
         location.href = dados.perfil === 'professor' ? 'professor.html' : 'jogador.html';
       } catch {
-        // Quase sempre e uma destas duas: a API do BI nao esta no ar, ou ela
-        // esta e o back-end que ela consulta nao. Dizer qual poupa a pessoa
-        // de adivinhar.
         erro.textContent = 'Não foi possível falar com o servidor. '
           + 'Confira se a API do BI (porta 8000) e o back-end (8001) estão no ar.';
+        btnEntrar.disabled = false;
+        btnEntrar.textContent = 'Entrar';
       }
     });
   </script>

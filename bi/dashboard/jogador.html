@@ -4,25 +4,31 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Meu progresso · while under_attack</title>
+  <link rel="icon" type="image/png" href="ui-novo/icones/icone_bandeira_vermelho.png">
+  <link rel="preload" href="ui-novo/fonts/GoodDog-Plain-Portuguese.woff2?v=2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="estilo.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 </head>
 <body>
-  <header class="faixa" data-titulo="Meu Progresso"></header>
-  <p class="aviso" id="procedencia"></p>
+  <div class="cabecalho-aventura">
+    <header class="faixa" data-titulo="Meu Progresso"></header>
+    <p class="aviso" id="procedencia"></p>
+  </div>
 
   <!-- O3: devolver ao jogador um diagnóstico do próprio aprendizado -->
   <main class="painel">
 
-    <aside class="trilho">
+    <aside class="trilho panel panel--sidebar">
       <!-- só aparece para o perfil professor, que escolhe de quem é a tela (RN-005) -->
       <div id="escolha-jogador" hidden></div>
+
+      <div class="hand-divider" id="div-jogador" data-seed="jog-sidebar-div" hidden></div>
 
       <div>
         <h2>Páginas</h2>
         <nav class="abas" id="abas">
-          <button class="aba" data-painel="progresso" aria-selected="true">Visão geral</button>
-          <button class="aba" data-painel="detalhe" aria-selected="false">Fase a fase</button>
+          <button class="aba" data-painel="progresso" aria-selected="true" type="button">Visão geral</button>
+          <button class="aba" data-painel="detalhe" aria-selected="false" type="button">Fase a fase</button>
         </nav>
       </div>
     </aside>
@@ -31,41 +37,47 @@
       <div class="kpis" id="kpis"></div>
 
       <section class="aba-painel" data-painel="progresso">
-        <section class="cartao area-a" id="c-tentativas">
-          <h2 title="RN-012: conta vitórias e derrotas até a primeira vitória, inclusive.">Quantas vezes você errou antes de acertar</h2>
+        <section class="cartao panel panel--lt area-a" id="c-tentativas">
+          <div class="cartao-topo">
+            <h2 title="RN-012: conta vitórias e derrotas até a primeira vitória, inclusive.">Quantas vezes você errou antes de acertar</h2>
+            <button class="btn btn--sm ver-tabela" type="button">Ver tabela</button>
+          </div>
           <div class="tela"><canvas id="g-tentativas"></canvas></div>
           <div class="tabela-apoio" hidden></div>
         </section>
 
-        <section class="cartao area-b">
+        <section class="cartao panel panel--rt area-b" id="c-conceitos">
           <h2 title="RN-019: o programa da primeira vitória usou o bloco que representa o conceito da fase.">Resolveu do jeito que a fase ensina?</h2>
           <div class="rola" id="conceitos-aplicados"></div>
         </section>
 
-        <section class="cartao area-c">
+        <section class="cartao panel panel--lb area-c" id="c-eficiencia">
           <h2 title="RN-014: blocos da solução de referência ÷ blocos do programa vencedor.">O seu código foi enxuto?</h2>
           <div class="tela"><canvas id="g-eficiencia"></canvas></div>
         </section>
 
-        <section class="cartao area-d">
+        <section class="cartao panel panel--rb area-d" id="c-travou">
           <h2 title="RN-008: toda derrota é classificada entre programa curto e parada num bloco.">Por que você perdeu</h2>
           <div class="tela"><canvas id="g-travou"></canvas></div>
         </section>
       </section>
 
       <section class="aba-painel" data-painel="detalhe" hidden>
-        <section class="cartao area-a">
+        <section class="cartao panel panel--lt area-a" id="c-tab-fases">
           <h2>Fase a fase</h2>
           <div class="rola"><table id="t-fases"></table></div>
         </section>
 
-        <section class="cartao area-b">
+        <section class="cartao panel panel--rt area-b" id="c-tab-conceitos">
           <h2>Conceitos</h2>
           <div class="rola"><table id="t-conceitos"></table></div>
         </section>
       </section>
     </div>
   </main>
+
+  <img src="ui-novo/decoracao/vegetacao_e_pedras_canto_inferior_esquerdo.png"
+       alt="" aria-hidden="true" class="decoracao-canto-inferior-esquerdo">
 
   <script type="module" src="jogador.js"></script>
 </body>

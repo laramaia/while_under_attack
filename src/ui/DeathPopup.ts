@@ -1,17 +1,11 @@
 import Phaser from 'phaser';
 import {
-  DEATH_BORDER_COLOR,
-  DEATH_BORDER_W,
-  DEATH_BUTTON_BG,
-  DEATH_BUTTON_COLOR,
   DEATH_BUTTON_LABEL,
   DEATH_BUTTON_SIZE,
   DEATH_DEPTH,
   DEATH_FADE_MS,
   DEATH_FONT,
-  DEATH_PANEL_COLOR,
   DEATH_PANEL_H,
-  DEATH_PANEL_RADIUS,
   DEATH_PANEL_W,
   DEATH_SUBTITLE,
   DEATH_SUBTITLE_COLOR,
@@ -23,79 +17,87 @@ import {
   DEATH_VEU_COLOR,
   GAME_H,
   GAME_W,
-  HOVER_SCALE,
 } from '../config';
 import { getVisibleArea } from '../utils/viewport';
+import { createHandTitle, createNineSlicePanel, createStoneButton } from './HandUi';
 
 /**
- * A tela de "voce morreu", com o botao de tentar de novo.
- *
- * E deliberadamente generica: retangulo, texto e botao, tudo desenhado com
- * primitivas do Phaser e com cada cor, medida e palavra vindo do `config.ts`.
- * A arte propria da equipe entra trocando aquelas constantes ou os objetos
- * criados aqui, sem mexer em quem chama -- a `BattleScene` so sabe `show` e
- * `hide`.
- *
- * Segue o mesmo desenho do `PlanTimer`: classe simples (nao e GameObject),
- * recebe a cena, tem `layout()` para o redimensionamento e solta o que
- * registrou no `SHUTDOWN`.
+ * Janela de "Você perdeu" / "Tentar novamente" usando painel 9-slice,
+ * título grande com sublinhado desenhado à mão e botões de pedra 3D simétricos.
  */
 export class DeathPopup {
   private readonly container: Phaser.GameObjects.Container;
   private readonly veu: Phaser.GameObjects.Rectangle;
-  private readonly painel: Phaser.GameObjects.Graphics;
-  private readonly titulo: Phaser.GameObjects.Text;
-  private readonly subtitulo: Phaser.GameObjects.Text;
-  private readonly botao: Phaser.GameObjects.Text;
   private aoReiniciar: (() => void) | null = null;
+  private aoSair: (() => void) | null = null;
 
   constructor(private readonly scene: Phaser.Scene) {
     this.veu = scene.add
       .rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, DEATH_VEU_COLOR, DEATH_VEU_ALPHA)
-      // O veu tambem engole o clique: com o editor aberto atras, sem isto da
-      // para arrastar bloco e apertar Play com a tela da morte na frente.
       .setInteractive();
 
-    this.painel = scene.add.graphics();
-    this.desenharPainel();
+    const painel = createNineSlicePanel(scene, 0, 0, DEATH_PANEL_W, DEATH_PANEL_H, 'ui_panel_lt');
 
-    this.titulo = scene.add
-      .text(0, -DEATH_PANEL_H / 2 + 56, DEATH_TITLE, {
-        fontFamily: DEATH_FONT,
-        fontSize: DEATH_TITLE_SIZE,
-        fontStyle: 'bold',
-        color: DEATH_TITLE_COLOR,
-      })
-      .setOrigin(0.5)
-      .setResolution(2);
+    // Título grande em ~1/3 da altura do painel + sublinhado feito à mão
+    const titulo = createHandTitle(scene, 0, -76, DEATH_TITLE, {
+      fontSize: DEATH_TITLE_SIZE,
+      color: DEATH_TITLE_COLOR,
+      stroke: '#4a1c19',
+      strokeThickness: 3,
+      underlineWidth: 360,
+      underlineGap: 44,
+      underlineColor: 0x928579,
+      seed: 11,
+    });
 
-    this.subtitulo = scene.add
-      .text(0, -DEATH_PANEL_H / 2 + 110, DEATH_SUBTITLE, {
+    const subtitulo = scene.add
+      .text(0, 12, DEATH_SUBTITLE, {
         fontFamily: DEATH_FONT,
         fontSize: DEATH_SUBTITLE_SIZE,
         color: DEATH_SUBTITLE_COLOR,
+        align: 'center',
       })
       .setOrigin(0.5)
       .setResolution(2);
 
-    this.botao = scene.add
-      .text(0, DEATH_PANEL_H / 2 - 62, DEATH_BUTTON_LABEL, {
-        fontFamily: DEATH_FONT,
-        fontSize: DEATH_BUTTON_SIZE,
-        color: DEATH_BUTTON_COLOR,
-        backgroundColor: DEATH_BUTTON_BG,
-        padding: { x: 34, y: 12 },
-      })
-      .setOrigin(0.5)
-      .setResolution(2)
-      .setInteractive({ useHandCursor: true });
+    // Dois botões de mesma largura, centralizados e com espaçamento igual
+    const btnW = 224;
+    const btnH = 66;
+    const btnY = 104;
+    const gapHalf = 124;
 
-    this.botao.on('pointerover', () => this.botao.setScale(HOVER_SCALE));
-    this.botao.on('pointerout', () => this.botao.setScale(1));
-    this.botao.on('pointerdown', () => this.confirmar());
+    const btnTentar = createStoneButton(
+      scene,
+      -gapHalf,
+      btnY,
+      btnW,
+      btnH,
+      DEATH_BUTTON_LABEL,
+      'red',
+      () => this.confirmar(),
+      DEATH_BUTTON_SIZE,
+    );
+
+    const btnMenu = createStoneButton(
+      scene,
+      gapHalf,
+      btnY,
+      btnW,
+      btnH,
+      'Menu',
+      'gray',
+      () => this.voltarMenu(),
+      DEATH_BUTTON_SIZE,
+    );
 
     this.container = scene.add
-      .container(GAME_W / 2, GAME_H / 2, [this.painel, this.titulo, this.subtitulo, this.botao])
+      .container(GAME_W / 2, GAME_H / 2, [
+        painel,
+        titulo,
+        subtitulo,
+        btnTentar.container,
+        btnMenu.container,
+      ])
       .setDepth(DEATH_DEPTH);
 
     this.veu.setDepth(DEATH_DEPTH - 1);
@@ -104,7 +106,6 @@ export class DeathPopup {
     this.layout();
 
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.botao.removeAllListeners();
       this.veu.removeAllListeners();
     });
   }
@@ -113,21 +114,19 @@ export class DeathPopup {
     return this.container.visible;
   }
 
-  /** Mostra a tela. `aoReiniciar` roda uma vez, quando o botao for apertado. */
-  show(aoReiniciar: () => void): void {
+  show(aoReiniciar: () => void, aoSair?: () => void): void {
     this.aoReiniciar = aoReiniciar;
+    this.aoSair = aoSair ?? null;
     this.layout();
 
     this.veu.setAlpha(0).setVisible(true);
     this.container.setAlpha(0).setVisible(true);
 
     this.scene.tweens.add({
-      targets: [this.veu, this.container],
+      targets: this.container,
       alpha: { from: 0, to: 1 },
       duration: DEATH_FADE_MS,
     });
-    // O veu tem alpha proprio (DEATH_VEU_ALPHA) e o tween acima o levaria a 1,
-    // deixando a cena atras invisivel. Por isso ele tem o seu.
     this.scene.tweens.add({
       targets: this.veu,
       alpha: { from: 0, to: DEATH_VEU_ALPHA },
@@ -137,10 +136,10 @@ export class DeathPopup {
 
   hide(): void {
     this.aoReiniciar = null;
+    this.aoSair = null;
     this.esconder();
   }
 
-  /** Reposiciona no redimensionamento, como o `PlanTimer.layout`. */
   layout(): void {
     const { width, height } = getVisibleArea(this.scene);
     this.veu.setPosition(GAME_W / 2, GAME_H / 2).setSize(width, height);
@@ -150,26 +149,26 @@ export class DeathPopup {
   private confirmar(): void {
     const callback = this.aoReiniciar;
     if (!callback) return;
-    // Zera antes de chamar: dois cliques rapidos no botao reiniciariam a
-    // rodada duas vezes, e a segunda chegaria com a fase ja remontada.
     this.aoReiniciar = null;
+    this.aoSair = null;
     this.esconder();
     callback();
+  }
+
+  private voltarMenu(): void {
+    const callback = this.aoSair;
+    this.aoReiniciar = null;
+    this.aoSair = null;
+    this.esconder();
+    if (callback) {
+      callback();
+    } else {
+      this.scene.scene.start('StartScene');
+    }
   }
 
   private esconder(): void {
     this.container.setVisible(false);
     this.veu.setVisible(false);
-  }
-
-  private desenharPainel(): void {
-    const x = -DEATH_PANEL_W / 2;
-    const y = -DEATH_PANEL_H / 2;
-
-    this.painel
-      .fillStyle(DEATH_PANEL_COLOR, 1)
-      .fillRoundedRect(x, y, DEATH_PANEL_W, DEATH_PANEL_H, DEATH_PANEL_RADIUS)
-      .lineStyle(DEATH_BORDER_W, DEATH_BORDER_COLOR, 1)
-      .strokeRoundedRect(x, y, DEATH_PANEL_W, DEATH_PANEL_H, DEATH_PANEL_RADIUS);
   }
 }

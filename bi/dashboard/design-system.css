@@ -1,0 +1,592 @@
+/* ============================================================================
+   DESIGN SYSTEM — while under_attack (Arte Desenhada a Mao · ui-novo/)
+   ============================================================================
+   Arquivo central de tokens, tipografia, 9-slice, heatmap em pedras e
+   componentes reutilizaveis para todas as telas web do projeto.
+
+   REGRA DE BOTOES — DOIS ESTADOS (Rodada 2, item 3)
+   ---------------------------------------------------------------------------
+   .btn--gray (padrao / nao selecionado / acao comum):
+     base: ui-novo/botoes_novos/botao_continuar_vazio.png (pedra cinza com musgo)
+     sem hue-rotate | texto #E4DAD1
+     uso: abas inativas, "Modo escuro/claro", "Sair", "Ver tabela", acoes neutras
+
+   .btn--red (selecionado / ativo / acao principal):
+     base: ui-novo/botoes_novos/botao_jogar_vazio.png (pedra vermelha 3D)
+     sem hue-rotate | texto #FDE3CB
+     uso: pagina atual, aba ativa no menu lateral, acao principal ("Entrar")
+
+   HEATMAP EM PEDRAS (Rodada 2, item 6)
+   ---------------------------------------------------------------------------
+   Base: botao_jogar_vazio.png (face #B7544B, matiz ~5deg), sem musgo.
+   Escala de 5 azuis (claro -> azul-marinho) + pedra neutra para nao concluida,
+   controlados por --pedra-rampa-0..5.
+   ============================================================================ */
+
+@font-face {
+  font-family: 'Good Dog Plain';
+  src:
+    url('ui-novo/fonts/GoodDog-Plain-Portuguese.woff2?v=2') format('woff2'),
+    url('ui-novo/fonts/GoodDog-Plain-Portuguese.ttf?v=2') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Tipografia */
+  --fonte: 'Good Dog Plain', 'Comic Sans MS', system-ui, sans-serif;
+  --fonte-titulo: 'Good Dog Plain', 'Comic Sans MS', system-ui, sans-serif;
+
+  /* Paleta — Modo Claro (Aventura Pastel, alinhada aos PNGs em #D7C8C0) */
+  --plano:             #d7cec5;
+  --superficie:        #d7c8c0;
+  --superficie-2:      #c6b5aa;
+  --contorno:          #4a403b;
+  --tinta:             #2b2019;
+  --tinta-2:           #4a392e;
+  --tinta-fraca:       #5f4d41;
+  --aviso-cor:         var(--tinta); /* mesma cor dos titulos dos paineis no claro */
+  --grade:             rgba(74, 64, 59, 0.24);
+  --eixo:              #5f4e43;
+  --borda:             rgba(74, 64, 59, 0.34);
+
+  /* Cores semanticas (contrastadas sobre bege #D7C8C0) */
+  --acento:            #a8413d;
+  --acento-fraco:      rgba(168, 65, 61, 0.16);
+
+  --bloco-evento:      #9e650e;
+  --bloco-acao:        #2d5fa3;
+  --bloco-repeticao:   #b85d18;
+  --bloco-condicional: #644394;
+
+  --serie-1:           #4f83d4;
+  --serie-2:           #e58f43;
+  --serie-3:           #56966b;
+  --serie-1-clara:     #a8c8f2;
+
+  --bom:               #266b43;
+  --atencao:           #9c610d;
+  --critico:           #a13430;
+
+  /* Rampa ordinal para heatmap (pedras com hue-rotate sobre botao_jogar_vazio.png) */
+  --pedra-rampa-0:     saturate(0.14) brightness(1.42) contrast(0.84);
+  --pedra-rampa-1:     hue-rotate(206deg) saturate(0.56) brightness(1.66) contrast(0.80);
+  --pedra-rampa-2:     hue-rotate(210deg) saturate(0.96) brightness(1.26) contrast(0.94);
+  --pedra-rampa-3:     hue-rotate(212deg) saturate(1.18) brightness(0.96) contrast(1.04);
+  --pedra-rampa-4:     hue-rotate(215deg) saturate(1.24) brightness(0.72) contrast(1.14);
+  --pedra-rampa-5:     hue-rotate(218deg) saturate(1.28) brightness(0.48) contrast(1.24);
+
+  /* Linhas dinamicas feitas a mao (secao 3) */
+  --hl-thin:           #a89a93;
+  --hl-base:           #928579;
+  --hl-vert:           #504641;
+
+  /* Filtros de tema (modo claro) */
+  --panel-filter:      none;
+  --header-filter:     none;
+  --decor-filter:      none;
+  --bg-filter:         none;
+  --btn-dark-adjust:   brightness(1);
+
+  /* Variantes de matiz para barra vertical verde (indicadores/barra_vertical_verde.png) */
+  --ind-bar-ok:        none;
+  --ind-bar-atencao:   hue-rotate(-78deg) saturate(1.45) brightness(1.06);
+  --ind-bar-critico:   hue-rotate(-118deg) saturate(1.35) brightness(0.95);
+  --ind-bar-info:      hue-rotate(96deg) saturate(1.25) brightness(1.00);
+
+  /* Espessuras 9-slice */
+  --slice-panel:       48;
+  --slice-card:        44;
+  --slice-sm:          34;
+  --slice-banner:      32;
+  --border-w-panel:    13px;
+  --border-w-card:     11px;
+  --border-w-sm:       9px;
+  --border-w-banner:   9px;
+
+  /* Texto de botoes */
+  --btn-text:          #fde3cb;
+  --btn-text-gray:     #e4dad1;
+  --btn-shadow:        0 2px 2px rgba(34, 22, 17, 0.72), 0 0 1px rgba(34, 22, 17, 0.85);
+  --focus-ring:        #ffe799;
+
+  --raio: 10px;
+}
+
+/* ============================================================================
+   MODO ESCURO — reutiliza a tecnica de filtro nos assets + tokens claros de texto
+   ============================================================================ */
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+
+  --plano:             #191410;
+  --superficie:        #2d241e;
+  --superficie-2:      #3a2f27;
+  --contorno:          #8a786c;
+  --tinta:             #f6efe7;
+  --tinta-2:           #dcd0c4;
+  --tinta-fraca:       #bfb0a1;
+  --aviso-cor:         #ffffff; /* branco puro sobre a barra escurecida */
+  --grade:             rgba(246, 239, 231, 0.16);
+  --eixo:              #cbb8a6;
+  --borda:             rgba(246, 239, 231, 0.24);
+
+  --acento:            #ea726d;
+  --acento-fraco:      rgba(234, 114, 109, 0.2);
+
+  --bloco-evento:      #f2c95c;
+  --bloco-acao:        #7eb4f7;
+  --bloco-repeticao:   #f4a762;
+  --bloco-condicional: #c2a0f0;
+
+  --serie-1:           #6ea4f2;
+  --serie-2:           #f2a357;
+  --serie-3:           #68c996;
+  --serie-1-clara:     #b6d6fa;
+
+  --bom:               #6dd49d;
+  --atencao:           #f2c95c;
+  --critico:           #f07a74;
+
+  /* Heatmap em pedras no modo escuro: mesma escala claro -> azul-marinho com
+     pedra vazia adaptada ao fundo escuro */
+  --pedra-rampa-0:     saturate(0.12) brightness(0.56) contrast(1.06);
+  --pedra-rampa-1:     hue-rotate(206deg) saturate(0.58) brightness(1.64) contrast(0.82);
+  --pedra-rampa-2:     hue-rotate(210deg) saturate(0.98) brightness(1.22) contrast(0.95);
+  --pedra-rampa-3:     hue-rotate(212deg) saturate(1.18) brightness(0.94) contrast(1.04);
+  --pedra-rampa-4:     hue-rotate(215deg) saturate(1.24) brightness(0.70) contrast(1.14);
+  --pedra-rampa-5:     hue-rotate(218deg) saturate(1.28) brightness(0.48) contrast(1.24);
+
+  /* Linhas dinamicas no escuro */
+  --hl-thin:           rgba(215, 200, 192, 0.24);
+  --hl-base:           rgba(215, 200, 192, 0.44);
+  --hl-vert:           rgba(215, 200, 192, 0.30);
+
+  /* Mesma tecnica de filtro que escurece os paineis mantendo os tracos desenhados */
+  --panel-filter:      brightness(0.35) contrast(1.22) saturate(0.92);
+  --header-filter:     brightness(0.42) contrast(1.18) saturate(0.95);
+  --decor-filter:      brightness(0.58) contrast(1.08);
+  --bg-filter:         brightness(0.42) contrast(1.08) saturate(0.84);
+  --btn-dark-adjust:   brightness(0.88) contrast(1.06);
+}
+
+/* ============================================================================
+   PAINEIS E CARDS 9-SLICE (sem distorcao de cantos)
+   ============================================================================ */
+
+.panel,
+.card {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+
+.panel::before,
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  box-sizing: border-box;
+  border-style: solid;
+  border-color: transparent;
+  border-image-repeat: stretch;
+  filter: var(--panel-filter);
+  transition: filter 0.25s ease;
+}
+
+.panel--lt::before {
+  border-image-source: url("ui-novo/painel/painel_grande_esquerda_superior.png");
+  border-image-slice: var(--slice-panel) fill;
+  border-image-width: var(--border-w-panel);
+}
+.panel--lb::before {
+  border-image-source: url("ui-novo/painel/painel_grande_esquerda_inferior.png");
+  border-image-slice: var(--slice-panel) fill;
+  border-image-width: var(--border-w-panel);
+}
+.panel--rt::before {
+  border-image-source: url("ui-novo/painel/painel_grande_direita_superior.png");
+  border-image-slice: var(--slice-panel) fill;
+  border-image-width: var(--border-w-panel);
+}
+.panel--rb::before {
+  border-image-source: url("ui-novo/painel/painel_grande_direita_inferior.png");
+  border-image-slice: var(--slice-panel) fill;
+  border-image-width: var(--border-w-panel);
+}
+.panel--sidebar::before {
+  border-image-source: url("ui-novo/painel/barra_lateral_esquerda.png");
+  border-image-slice: var(--slice-panel) fill;
+  border-image-width: var(--border-w-panel);
+}
+.panel--sm::before {
+  border-image-source: url("ui-novo/painel/cabecalho_quadrado_pequeno.png");
+  border-image-slice: var(--slice-sm) fill;
+  border-image-width: var(--border-w-sm);
+}
+
+.card--1::before {
+  border-image-source: url("ui-novo/painel/card_estatistica_1.png");
+  border-image-slice: var(--slice-card) fill;
+  border-image-width: var(--border-w-card);
+}
+.card--2::before {
+  border-image-source: url("ui-novo/painel/card_estatistica_2.png");
+  border-image-slice: var(--slice-card) fill;
+  border-image-width: var(--border-w-card);
+}
+.card--3::before {
+  border-image-source: url("ui-novo/painel/card_estatistica_3.png");
+  border-image-slice: var(--slice-card) fill;
+  border-image-width: var(--border-w-card);
+}
+.card--4::before {
+  border-image-source: url("ui-novo/painel/card_estatistica_4.png");
+  border-image-slice: var(--slice-card) fill;
+  border-image-width: var(--border-w-card);
+}
+.card--5::before {
+  border-image-source: url("ui-novo/painel/card_estatistica_5.png");
+  border-image-slice: var(--slice-card) fill;
+  border-image-width: var(--border-w-card);
+}
+
+/* ============================================================================
+   BANNERS 9-SLICE (cabecalho mobile e placas decorativas)
+   ============================================================================ */
+
+.banner {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fde3cb;
+  text-shadow: var(--btn-shadow);
+  font-family: var(--fonte-titulo);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  background: transparent;
+  border: none;
+  padding: 8px 20px;
+}
+
+.banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  box-sizing: border-box;
+  border-style: solid;
+  border-color: transparent;
+  border-image-source: url("ui-novo/banners/banner_vermelho_grande.png");
+  border-image-slice: var(--slice-banner) fill;
+  border-image-width: var(--border-w-banner);
+  border-image-repeat: stretch;
+  filter: var(--btn-dark-adjust);
+  transition: filter 0.2s ease;
+}
+
+/* ============================================================================
+   BOTOES DE PEDRA 3D — APENAS DOIS ESTADOS:
+   - .btn / .btn--gray : nao selecionado / acao comum (pedra cinza com musgo)
+   - .btn--red         : selecionado / ativo / acao principal (pedra vermelha)
+   ============================================================================ */
+
+.btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 7px 22px 13px; /* centraliza na face superior acima do degrau 3D */
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--btn-text-gray);
+  font-family: var(--fonte);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  text-shadow: var(--btn-shadow);
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  transition: transform 0.12s ease;
+}
+
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  box-sizing: border-box;
+  border-style: solid;
+  border-color: transparent;
+  /* Padrao: pedra cinza (botao_continuar_vazio.png, 653x228) */
+  border-image-source: url("ui-novo/botoes_novos/botao_continuar_vazio.png");
+  border-image-slice: 46 135 64 70 fill;
+  border-image-width: 11px 30px 13px 15px;
+  border-image-repeat: stretch;
+  filter: var(--btn-dark-adjust);
+  transition: filter 0.15s ease;
+}
+
+/* Estado ativo / selecionado / acao principal: pedra vermelha (botao_jogar_vazio.png) */
+.btn--red {
+  color: var(--btn-text);
+  padding: 6px 20px 13px;
+}
+
+.btn--red::before {
+  border-image-source: url("ui-novo/botoes_novos/botao_jogar_vazio.png");
+  border-image-slice: 38 72 70 72 fill;
+  border-image-width: 8px 16px 14px 16px;
+  filter: var(--btn-dark-adjust);
+}
+
+/* Tamanhos */
+.btn--sm {
+  min-height: 44px;
+  padding: 6px 16px 12px;
+  font-size: 16.5px;
+}
+
+.btn--sm::before {
+  border-image-width: 9px 24px 11px 13px;
+}
+
+.btn--sm.btn--red {
+  padding: 5px 15px 12px;
+}
+
+.btn--sm.btn--red::before {
+  border-image-width: 7px 13px 12px 13px;
+}
+
+.btn--lg {
+  min-height: 54px;
+  padding: 8px 28px 16px;
+  font-size: 22px;
+}
+
+.btn--block {
+  width: 100%;
+}
+
+/* Estados interativos */
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.btn:hover:not(:disabled)::before {
+  filter: var(--btn-dark-adjust) brightness(1.09);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.btn:active:not(:disabled)::before {
+  filter: var(--btn-dark-adjust) brightness(0.90);
+}
+
+.btn:focus-visible,
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.72;
+  transform: none;
+}
+
+.btn:disabled::before,
+.btn[aria-disabled="true"]::before {
+  filter: grayscale(0.85) brightness(0.82);
+}
+
+/* ============================================================================
+   HEATMAP EM PEDRAS (botao_jogar_vazio.png em 9-slice compacto + hue-rotate)
+   ============================================================================ */
+
+.pedra-celula,
+.pedra-mini {
+  position: relative;
+  isolation: isolate;
+  --pedra-filtro: var(--pedra-rampa-0);
+}
+
+.pedra-celula::before,
+.pedra-mini::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  box-sizing: border-box;
+  border-style: solid;
+  border-color: transparent;
+  border-image-source: url("ui-novo/botoes_novos/botao_jogar_vazio.png");
+  border-image-slice: 38 72 70 72 fill;
+  border-image-repeat: stretch;
+  filter: var(--pedra-filtro);
+}
+
+.pedra-celula::before {
+  border-image-width: 4px 8px 7px 8px;
+}
+
+.pedra-mini {
+  display: inline-block;
+  width: 30px;
+  height: 20px;
+  vertical-align: middle;
+}
+
+.pedra-mini::before {
+  border-image-width: 3px 6px 5px 6px;
+}
+
+.rampa-0 { --pedra-filtro: var(--pedra-rampa-0); }
+.rampa-1 { --pedra-filtro: var(--pedra-rampa-1); }
+.rampa-2 { --pedra-filtro: var(--pedra-rampa-2); }
+.rampa-3 { --pedra-filtro: var(--pedra-rampa-3); }
+.rampa-4 { --pedra-filtro: var(--pedra-rampa-4); }
+.rampa-5 { --pedra-filtro: var(--pedra-rampa-5); }
+
+/* ============================================================================
+   ICONES COMPOSTOS (circulo base_vazia + SVG branco inline com contorno escuro)
+   ============================================================================ */
+
+.icon-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+}
+
+.icon-badge--sm {
+  width: 28px;
+  height: 28px;
+}
+
+.icon-badge__base {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.icon-badge__glyph {
+  position: relative;
+  z-index: 1;
+  width: 56%;
+  height: 56%;
+  display: block;
+}
+
+/* ============================================================================
+   CAMPOS DE FORMULARIO (bege + contorno escuro desenhado #4A403B)
+   ============================================================================ */
+
+.field-input,
+.field-select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 13px;
+  font-family: var(--fonte);
+  font-size: 17px;
+  letter-spacing: 0.02em;
+  color: var(--tinta);
+  background: #ede3da;
+  border: 2.5px solid var(--contorno);
+  border-radius: 9px 11px 8px 10px;
+  box-shadow: inset 0 2px 0 rgba(74, 64, 59, 0.08);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.field-input::placeholder {
+  color: var(--tinta-fraca);
+  opacity: 0.8;
+}
+
+.field-select {
+  cursor: pointer;
+  padding-right: 28px;
+}
+
+:root[data-tema="escuro"] .field-input,
+:root[data-tema="escuro"] .field-select {
+  background: #28201b;
+  color: var(--tinta);
+  border-color: #8a786c;
+}
+
+/* ============================================================================
+   LINHAS DINAMICAS SVG (handLines.js)
+   ============================================================================ */
+
+.hand-lines-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: visible;
+}
+
+.hand-divider {
+  position: relative;
+  height: 10px;
+  width: 100%;
+  margin: 4px 0;
+}
+
+/* ============================================================================
+   DECORACAO FIXA NO CANTO INFERIOR ESQUERDO
+   ============================================================================ */
+
+.decoracao-canto-inferior-esquerdo {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: clamp(120px, 13.5vw, 195px);
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  z-index: 4;
+  filter: var(--decor-filter);
+  transition: filter 0.25s ease;
+}
+
+@media (max-width: 1100px), (max-height: 620px) {
+  .decoracao-canto-inferior-esquerdo {
+    display: none;
+  }
+}

@@ -8,11 +8,13 @@ import { AddBackground } from '../game/AddBackground';
 import { FimDeExecucao, ProgramRunner } from '../model/ProgramRunner';
 import { PlanTimer } from '../ui/PlanTimer';
 import { DeathPopup } from '../ui/DeathPopup';
+import { VictoryPopup } from '../ui/VictoryPopup';
 import { getVisibleArea } from '../utils/viewport';
 import { GAME_H, GAME_W, GROUND_FOOT_MARGIN, GROUND_Y_BASE } from '../config';
 import { telemetry } from '../telemetry/telemetry';
 import { serializarPrograma } from '../telemetry/programa';
 import { LEVELS, Level, getLevel, enemyHpOf, getNextLevel } from '../model/level';
+import { clearProgress, saveProgress } from '../model/progress';
 import { PauseMenu } from '../ui/PauseMenu';
 
 export class BattleScene extends Phaser.Scene {
@@ -21,6 +23,7 @@ export class BattleScene extends Phaser.Scene {
   private background!: Phaser.GameObjects.Image;
   private timer!: PlanTimer;
   private deathPopup!: DeathPopup;
+  private victoryPopup!: VictoryPopup;
 
   private tentativaId: string | null = null;
   private ids = new Map<BlockInstance, string>();
@@ -101,6 +104,7 @@ export class BattleScene extends Phaser.Scene {
 
     this.timer = new PlanTimer(this);
     this.deathPopup = new DeathPopup(this);
+    this.victoryPopup = new VictoryPopup(this);
     new BlockDragger(this, this.editor);
 
     const onResize = () => {
@@ -108,6 +112,7 @@ export class BattleScene extends Phaser.Scene {
       this.editor.onResize();
       this.timer.layout();
       this.deathPopup.layout();
+      this.victoryPopup.layout();
     };
     this.scale.on('resize', onResize);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -120,6 +125,8 @@ export class BattleScene extends Phaser.Scene {
     runner.on('finished', (fim: FimDeExecucao) => void this.onFinished(gameArea, runner, fim));
     this.editor.workspace.on('restart', () => runner.stop());
 
+    // Salva progresso da fase atual para habilitar o botão "Continuar" na tela de Play
+    saveProgress(this.currentLevel.faseId);
     telemetry.registrar('fase_iniciada', { fase_id: this.currentLevel.faseId });
     this.startRound(gameArea, runner).catch((e) => console.error('[startRound]', e));
   }
@@ -128,7 +135,6 @@ export class BattleScene extends Phaser.Scene {
     this.timer.stop();
 
     const level = this.currentLevel;
-    gameArea.configureEncounters(level);
     gameArea.resetHp(enemyHpOf(level));
     gameArea.resetPositions();
     this.editor.close();
@@ -191,13 +197,13 @@ export class BattleScene extends Phaser.Scene {
     const tentativaId = this.tentativaId;
     if (!tentativaId) return;
 
-    if (!fim.interrompida && !gameArea.allEnemiesDefeated && gameArea.heroHp > 0) {
+    if (!fim.interrompida && gameArea.enemyHp > 0 && gameArea.heroHp > 0) {
       await gameArea.enemyAttacksUntilHeroDies();
     }
 
     const resultado = fim.interrompida
       ? 'interrompida'
-      : gameArea.allEnemiesDefeated
+      : gameArea.enemyHp <= 0
         ? 'vitoria'
         : 'derrota';
 
@@ -217,42 +223,62 @@ export class BattleScene extends Phaser.Scene {
     this.tentativaId = null;
     this.timer.stop();
 
+    if (this.exiting) {
+      this.scene.start('StartScene');
+      return;
+    }
+
     if (resultado === 'vitoria') {
       const next = getNextLevel(this.currentLevel.faseId);
       if (next) {
         this.currentLevel = next;
+        saveProgress(next.faseId);
         this.editor.workspace.clearBlocks();
         this.editor.updateCatalog(createDefaultCatalog(next.blocks));
         telemetry.registrar('fase_iniciada', { fase_id: this.currentLevel.faseId });
         await this.startRound(gameArea, runner);
       } else {
-        console.log('Fim de jogo!');
+        clearProgress();
+        this.victoryPopup.show(
+          () => {
+            this.currentLevel = LEVELS[0];
+            saveProgress(LEVELS[0].faseId);
+            this.editor.workspace.clearBlocks();
+            this.editor.updateCatalog(createDefaultCatalog(LEVELS[0].blocks));
+            telemetry.registrar('fase_iniciada', { fase_id: LEVELS[0].faseId });
+            void this.startRound(gameArea, runner);
+          },
+          () => this.scene.start('StartScene'),
+        );
       }
     } else if (gameArea.heroHp <= 0) {
       await gameArea.waitHeroDeath();
-      this.deathPopup.show(() => {
-        this.startRound(gameArea, runner)
-          .catch((e) => console.error('[startRound]', e));
-      });
+      this.deathPopup.show(
+        () => {
+          this.startRound(gameArea, runner)
+            .catch((e) => console.error('[startRound]', e));
+        },
+        () => this.scene.start('StartScene'),
+      );
     } else {
       await this.startRound(gameArea, runner);
     }
   }
 
   private adjustCameraToScreen(): void {
-    const { zoom, top, width, height } = getVisibleArea(this);
+    const { zoom, width, height } = getVisibleArea(this);
 
     this.cameras.main.setZoom(zoom);
     this.cameras.main.centerOn(GAME_W / 2, GAME_H / 2);
 
     if (this.background) {
-      this.background
-        .setOrigin(0.5, 1)
-        .setPosition(GAME_W / 2, top + height)
-        .setScale(Math.max(width / this.background.width, height / this.background.height));
-
-      this.placeGround();
+      this.background.setPosition(GAME_W / 2, GAME_H / 2);
+      this.background.setScale(
+        Math.max(width / this.background.width, height / this.background.height),
+      );
     }
+
+    this.placeGround();
   }
 
   private pauseGame(runner: ProgramRunner): void {
@@ -279,8 +305,13 @@ export class BattleScene extends Phaser.Scene {
 
   private exitToStart(runner: ProgramRunner): void {
     this.exiting = true;
+    saveProgress(this.currentLevel.faseId);
     this.resumeGame(runner);
-    runner.stop();
+    if (runner.running) {
+      runner.stop();
+    } else {
+      this.scene.start('StartScene');
+    }
   }
 
   private placeGround(): void {
