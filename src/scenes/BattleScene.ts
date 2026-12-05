@@ -168,7 +168,10 @@ export class BattleScene extends Phaser.Scene {
       fase_id: this.currentLevel.faseId,
       programa,
       disparo,
-      tempo_edicao_ms: Math.round(this.execStart - this.editStart),
+      tempo_edicao_ms:
+        disparo === 'tempo_esgotado'
+          ? this.currentLevel.planTimeMs
+          : this.timer.getElapsedMs(this.currentLevel.planTimeMs),
     });
 
     if (executavel) {

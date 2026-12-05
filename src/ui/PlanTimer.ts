@@ -43,6 +43,11 @@ export class PlanTimer {
     return this.event !== null;
   }
 
+  getElapsedMs(durationMs: number): number {
+    if (!this.event) return durationMs;
+    return Math.max(0, Math.round(durationMs - this.event.getRemaining()));
+  }
+
   start(durationMs: number, onExpire: () => void): void {
     this.cancel();
     this.show(Math.ceil(durationMs / 1000));
