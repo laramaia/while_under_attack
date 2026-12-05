@@ -52,9 +52,9 @@ export class StartScene extends Phaser.Scene {
     this.playButton = this.createGraphicButton('ui_btn_jogar_texto', 310, () => {
       const currentSaved = getSavedProgress();
       if (currentSaved) {
-        this.abrirConfirmacaoNovoJogo(currentSaved.faseId);
+        this.showNewGameConfirmation(currentSaved.faseId);
       } else {
-        this.iniciarDoComeco();
+        this.startNewGame();
       }
     });
 
@@ -125,12 +125,12 @@ export class StartScene extends Phaser.Scene {
     return btn;
   }
 
-  private iniciarDoComeco(): void {
+  private startNewGame(): void {
     clearProgress();
     this.scene.start('BattleScene', { faseId: LEVELS[0].faseId });
   }
 
-  private abrirConfirmacaoNovoJogo(faseSalva: string): void {
+  private showNewGameConfirmation(faseSalva: string): void {
     this.confirmModal?.remove();
 
     const overlay = document.createElement('div');
@@ -160,7 +160,7 @@ export class StartScene extends Phaser.Scene {
     overlay.querySelector('[data-cancelar]')?.addEventListener('click', fechar);
     overlay.querySelector('[data-confirmar]')?.addEventListener('click', () => {
       fechar();
-      this.iniciarDoComeco();
+      this.startNewGame();
     });
     overlay.addEventListener('click', (e) => {
       if (e.target === overlay) fechar();

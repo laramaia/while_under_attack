@@ -266,16 +266,18 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private adjustCameraToScreen(): void {
-    const { zoom, width, height } = getVisibleArea(this);
+    const { zoom, top, width, height } = getVisibleArea(this);
 
     this.cameras.main.setZoom(zoom);
     this.cameras.main.centerOn(GAME_W / 2, GAME_H / 2);
 
     if (this.background) {
-      this.background.setPosition(GAME_W / 2, GAME_H / 2);
-      this.background.setScale(
-        Math.max(width / this.background.width, height / this.background.height),
-      );
+      this.background
+        .setOrigin(0.5, 1)
+        .setPosition(GAME_W / 2, top + height)
+        .setScale(
+          Math.max(width / this.background.width, height / this.background.height),
+        );
     }
 
     this.placeGround();

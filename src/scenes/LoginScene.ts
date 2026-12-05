@@ -85,15 +85,15 @@ export class LoginScene extends Phaser.Scene {
            alt="" aria-hidden="true" class="wua-decor" />`;
 
     const btnTema = overlay.querySelector('[data-btn-tema]') as HTMLButtonElement;
-    const atualizarRotuloTema = () => {
+    const updateThemeLabel = () => {
       btnTema.textContent = this.temaEscuro() ? 'Modo claro' : 'Modo escuro';
     };
-    atualizarRotuloTema();
+    updateThemeLabel();
     btnTema.addEventListener('click', () => {
       const proximo = this.temaEscuro() ? 'claro' : 'escuro';
       document.documentElement.dataset.tema = proximo;
       try { localStorage.setItem('wua.tema', proximo); } catch { /* ignore */ }
-      atualizarRotuloTema();
+      updateThemeLabel();
     });
 
     const form = overlay.querySelector('form') as HTMLFormElement;
