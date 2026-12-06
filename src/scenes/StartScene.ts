@@ -119,6 +119,7 @@ export class StartScene extends Phaser.Scene {
 
   private startNewGame(): void {
     clearProgress();
+    console.log('[StartScene] iniciarDoComeco -> chamando BattleScene F01');
     this.scene.start('BattleScene', { faseId: LEVELS[0].faseId, level: LEVELS[0] });
   }
 

@@ -111,8 +111,8 @@ export class ProgramRunner extends Phaser.Events.EventEmitter {
           await this.gameArea.waitNextEnemyReady();
           await this.wait(800);
 
-          if (this.counterDamage > 0) {
-            void this.gameArea.enemyCounterAttack();
+          if (this.counterDamage > 0 && this.gameArea.enemyHp > 0) {
+            await this.gameArea.enemyCounterAttack(this.counterDamage);
           }
         } else {
           await this.wait(800);

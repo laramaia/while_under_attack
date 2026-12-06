@@ -99,9 +99,9 @@ export class GameArea extends Phaser.GameObjects.Container {
     }
   }
 
-  async enemyCounterAttack(): Promise<void> {
+  async enemyCounterAttack(damage: number = ENEMY_DAMAGE): Promise<void> {
     await this.enemyEntity.lunge();
-    this.damageHero(ENEMY_DAMAGE);
+    this.damageHero(damage);
   }
 
   async waitNextEnemyReady(): Promise<void> {

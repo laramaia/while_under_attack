@@ -67,11 +67,6 @@
         align-items: center;
       }
 
-      /* =====================================================================
-         Overlays HTML do jogo (LoginScene e modais de confirmacao)
-         Mesmo visual desenhado a mao do login do dashboard (bi/dashboard/index.html)
-         ===================================================================== */
-
       .wua-overlay {
         position: fixed;
         inset: 0;
@@ -130,7 +125,6 @@
         transition: filter 0.25s ease;
       }
 
-      /* Titulo em texto puro — sem banner ou botao atras (identico ao login do dashboard) */
       .wua-titulo {
         margin: 0 0 2px;
         text-align: center;
@@ -204,7 +198,6 @@
         margin-top: 4px;
       }
 
-      /* Botoes em 2 estados: pedra vermelha (principal) e pedra cinza (secundario) */
       .wua-btn {
         position: relative;
         isolation: isolate;
@@ -291,6 +284,130 @@
         z-index: 21;
         filter: var(--game-decor-filter);
         transition: filter 0.25s ease;
+      }
+
+      .wua-overlay--compact {
+        justify-content: flex-start;
+        gap: 6px;
+        padding: 10px 16px 12px;
+      }
+
+      .wua-overlay--compact .wua-logo {
+        width: min(155px, 42vw);
+      }
+
+      .wua-overlay--compact .wua-panel {
+        width: min(440px, 94vw);
+        padding: 12px 18px 14px;
+        gap: 6px;
+      }
+
+      .wua-overlay--compact .wua-titulo {
+        font-size: 26px;
+        margin-bottom: 0;
+      }
+
+      .wua-overlay--compact .wua-sub {
+        font-size: 13.5px;
+        line-height: 1.2;
+      }
+
+      .wua-overlay--compact .wua-divider {
+        height: 6px;
+      }
+
+      .wua-overlay--compact .wua-label {
+        font-size: 14px;
+        margin-bottom: 2px;
+      }
+
+      .wua-overlay--compact .wua-input {
+        min-height: 36px;
+        padding: 5px 10px;
+        font-size: 15px;
+      }
+
+      .wua-overlay--compact .wua-erro {
+        min-height: 0;
+        font-size: 13px;
+      }
+
+      .wua-overlay--compact .wua-btn--block {
+        min-height: 38px;
+        padding: 4px 16px 9px;
+        font-size: 17px;
+      }
+
+      @media (max-height: 520px) and (min-width: 600px) {
+        .wua-overlay {
+          justify-content: flex-start;
+          gap: 6px;
+          padding: 8px 16px 10px;
+        }
+
+        .wua-overlay-topo {
+          top: 8px;
+          right: 12px;
+        }
+
+        .wua-btn--sm {
+          min-height: 34px;
+          padding: 4px 12px 8px;
+          font-size: 14px;
+        }
+
+        .wua-logo {
+          width: min(140px, 32vw);
+        }
+
+        .wua-panel {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          column-gap: 12px;
+          row-gap: 6px;
+          width: min(560px, 94vw);
+          padding: 12px 18px 14px;
+        }
+
+        .wua-panel > :not(div) {
+          grid-column: 1 / -1;
+        }
+
+        .wua-titulo {
+          font-size: 24px;
+          margin-bottom: 0;
+        }
+
+        .wua-sub {
+          font-size: 13px;
+          line-height: 1.15;
+        }
+
+        .wua-divider {
+          height: 6px;
+        }
+
+        .wua-label {
+          font-size: 13px;
+          margin-bottom: 2px;
+        }
+
+        .wua-input {
+          min-height: 34px;
+          padding: 4px 10px;
+          font-size: 14px;
+        }
+
+        .wua-erro {
+          min-height: 0;
+          font-size: 12.5px;
+        }
+
+        .wua-btn--block {
+          min-height: 36px;
+          padding: 4px 16px 8px;
+          font-size: 16px;
+        }
       }
 
       @media (max-width: 900px), (max-height: 620px) {
