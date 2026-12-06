@@ -7,9 +7,6 @@ import { clearProgress } from '../model/progress';
 const PANEL_W = 560;
 const PANEL_H = 380;
 
-/**
- * Janela de Vitória exibida ao concluir todas as fases do jogo.
- */
 export class VictoryPopup {
   private readonly veu: Phaser.GameObjects.Rectangle;
   private readonly container: Phaser.GameObjects.Container;

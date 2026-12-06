@@ -9,6 +9,7 @@ import { FimDeExecucao, ProgramRunner } from '../model/ProgramRunner';
 import { PlanTimer } from '../ui/PlanTimer';
 import { DeathPopup } from '../ui/DeathPopup';
 import { VictoryPopup } from '../ui/VictoryPopup';
+import { InstructionPopup } from '../ui/InstructionPopup';
 import { getVisibleArea } from '../utils/viewport';
 import { GAME_H, GAME_W, GROUND_Y_BASE } from '../config';
 import { telemetry } from '../telemetry/telemetry';
@@ -25,6 +26,7 @@ export class BattleScene extends Phaser.Scene {
   private timer!: PlanTimer;
   private deathPopup!: DeathPopup;
   private victoryPopup!: VictoryPopup;
+  private instructionPopup!: InstructionPopup;
 
   private tentativaId: string | null = null;
   private ids = new Map<BlockInstance, string>();
@@ -109,6 +111,7 @@ export class BattleScene extends Phaser.Scene {
     this.timer = new PlanTimer(this);
     this.deathPopup = new DeathPopup(this);
     this.victoryPopup = new VictoryPopup(this);
+    this.instructionPopup = new InstructionPopup(this);
     new BlockDragger(this, this.editor);
 
     const onResize = () => {
@@ -117,10 +120,12 @@ export class BattleScene extends Phaser.Scene {
       this.timer.layout();
       this.deathPopup.layout();
       this.victoryPopup.layout();
+      this.instructionPopup.layout();
     };
     this.scale.on('resize', onResize);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off('resize', onResize);
+      this.instructionPopup.hide();
     });
 
     this.adjustCameraToScreen();
@@ -137,6 +142,7 @@ export class BattleScene extends Phaser.Scene {
 
   private async startRound(gameArea: GameArea, runner: ProgramRunner): Promise<void> {
     this.timer.stop();
+    this.instructionPopup.hide();
 
     const level = this.currentLevel;
     runner.setCounterDamage(level.counterDamage ?? 0);
@@ -149,6 +155,11 @@ export class BattleScene extends Phaser.Scene {
     await gameArea.enemyApproach(level.enemyStopX);
     gameArea.setPauseEnabled(false);
     if (this.exiting) return;
+
+    if (level.instruction) {
+      await this.instructionPopup.showAsync(level.instruction);
+      if (this.exiting) return;
+    }
 
     this.editor.open();
     this.editStart = performance.now();
@@ -313,6 +324,7 @@ export class BattleScene extends Phaser.Scene {
 
   private exitToStart(runner: ProgramRunner): void {
     this.exiting = true;
+    this.instructionPopup.hide();
     saveProgress(this.currentLevel.faseId);
     this.resumeGame(runner);
     if (runner.running) {
