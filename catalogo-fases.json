@@ -7,6 +7,8 @@
 
   "_mudou_em_2026_11_2": "A F01 e a F02 passaram a ser as duas fases que o jogo realmente tem, descritas pela equipe do jogo: a F01 so precisa de on-flag + attack, e a F02 (nova) poe o inimigo fora de alcance, exigindo on-flag + advance + attack nessa ordem. Como a F02 entrou no meio, as fases seguintes andaram uma posicao: a repeticao que era F02 virou F03, e assim por diante ate a F06.",
 
+  "_mudou_em_06_12_2026": "A equipe do jogo tirou a F06 e refez a F05: o inimigo agora contra-ataca depois de cada golpe e o jogador precisa defender no momento certo. O catalogo passou a ter as cinco fases do jogo. A F05 mudou de conceito ('condicional' -> 'combinacao'), de titulo e de solucao de referencia, e a F03 e a F04 perderam o 'defend', que o jogo nao oferece nelas. A catalog_version NAO subiu, de proposito: a gold.dim_fase guarda uma versao so e o fato_tentativa junta com ela por (fase_id, catalog_version). Subir a versao tiraria do dashboard todo o historico ja jogado - foi exatamente o que aconteceu em 18/11 (RS-03, REC-003). O preco: as tentativas reais da F06 antiga vao para a quarentena da silver como 'fase fora do catalogo' (a bronze continua com elas, RN-016), e as poucas tentativas da F05 antiga ficam misturadas com as da F05 nova sob o mesmo fase_id.",
+
   "_sobre_os_conceitos": "A F01 nao ensina sequencia: ela tem UMA acao, e com uma acao nao ha ordem para errar. O que ela ensina e que um programa comeca por um bloco de evento e roda quando se aperta play - o conceito 'evento'. Quem ensina sequencia e a F02, onde avancar antes de atacar e a diferenca entre acertar e nao alcancar. Por isso 'sequencia' passou a ser o conceito da F02, e a F01 ganhou 'evento'. A alternativa que a equipe do jogo propos - deixar as duas em 'sequencia' - faria a F02 virar fase de REFORCO da F01, com duas consequencias ruins no dashboard, as duas verificadas: o alerta de reforco compararia a F02 com a F01 e acusaria 'F02 deveria ser mais facil que F01' para sempre, porque a F02 e mesmo mais dificil; e o indicador 'venceu aplicando o conceito?' ficaria nulo na F02, porque numa fase de reforco ele vem do bloco que a fase INTRODUTORA abriu, e a F01 nao abre nenhum (e a primeira, nao ha com o que comparar).",
 
   "_nota_reforco": "Nem toda fase introduz um conceito: uma fase que repete o conceito_id de uma fase anterior e uma fase de REFORCO, e o ETL a trata assim. A F04 existe como exemplo disso. Isso nao exige campo novo: o papel sai do proprio conceito_id.",
@@ -15,14 +17,15 @@
 
   "_sem_repeticao_condicional": "O jogo NAO tem bloco de repeticao com condicao (o 'enquanto' que da nome ao projeto). A Palette tem apenas 'repeat' (Repetir 3x). Por isso o conceito repeticao_condicional saiu desta versao: nao existe bloco que o ensine. Se a equipe criar o bloco, o conceito volta.",
 
+  "_sem_condicional": "O conceito 'condicional' saiu em 06/12/2026 porque nenhuma fase o exige mais. O bloco if-else continua no jogo e na Palette da F05, com condicao fixa 'inimigo ao alcance' - mas na F05 o inimigo fica parado ao alcance, a condicao e sempre verdadeira e o bloco nao muda nada. Um conceito que nenhuma fase cobra so apareceria vazio no filtro do dashboard. Se uma fase passar a exigir o if-else, o conceito volta.",
+
   "_sem_tempo_limite": "O tempo limite da fase NAO esta aqui de proposito. O jogo usa 15 s para as duas fases, por enquanto global, e a PD-022 (global ou por fase?) continua aberta. Subir a catalog_version por um campo que pode mudar de forma seria retrabalho garantido. Quando a PD-022 fechar em 'por fase', o campo entra aqui e vira coluna em gold.dim_fase - issue #14.",
 
   "conceitos": [
     { "conceito_id": "evento", "nome": "Evento", "ordem": 1 },
     { "conceito_id": "sequencia", "nome": "Sequencia", "ordem": 2 },
     { "conceito_id": "repeticao_fixa", "nome": "Repeticao com numero fixo", "ordem": 3 },
-    { "conceito_id": "condicional", "nome": "Condicional", "ordem": 4 },
-    { "conceito_id": "combinacao", "nome": "Combinacao", "ordem": 5 }
+    { "conceito_id": "combinacao", "nome": "Combinacao", "ordem": 4 }
   ],
 
   "tipos_de_bloco": [
@@ -90,7 +93,7 @@
       "ordem": 2,
       "titulo": "Fora de alcance",
       "conceito_id": "sequencia",
-      "instrucao": "O inimigo está fora do alcance! Pense no que o guerreiro precisa fazer antes de atacar.",
+      "instrucao": "O inimigo está longe demais! Como você pode fazer o guerreiro chegar até ele antes de atacar?",
       "blocos_disponiveis": ["on-flag", "advance", "attack"],
       "solucao_referencia": { "pilhas": [[
         { "id": "r1", "tipo": "on-flag" },
@@ -104,7 +107,7 @@
       "titulo": "Golpe atras de golpe",
       "conceito_id": "repeticao_fixa",
       "instrucao": "O inimigo aguenta vários golpes! Que tal encontrar uma maneira de repetir seus ataques?",
-      "blocos_disponiveis": ["on-flag", "advance", "attack", "defend", "repeat"],
+      "blocos_disponiveis": ["on-flag", "advance", "attack", "repeat"],
       "solucao_referencia": { "pilhas": [[
         { "id": "r1", "tipo": "on-flag" },
         { "id": "r2", "tipo": "advance" },
@@ -116,9 +119,10 @@
     {
       "fase_id": "F04",
       "ordem": 4,
-      "titulo": "Ele aguenta mais",
+      "titulo": "Tres inimigos",
       "conceito_id": "repeticao_fixa",
-      "blocos_disponiveis": ["on-flag", "advance", "attack", "defend", "repeat"],
+      "instrucao": "Três inimigos surgiram no caminho! Como você pode repetir a sequência para enfrentar todos eles?",
+      "blocos_disponiveis": ["on-flag", "advance", "attack", "repeat"],
       "solucao_referencia": { "pilhas": [[
         { "id": "r1", "tipo": "on-flag" },
         { "id": "r2", "tipo": "repeat", "corpo": [
@@ -130,30 +134,17 @@
     {
       "fase_id": "F05",
       "ordem": 5,
-      "titulo": "So quando der",
-      "conceito_id": "condicional",
-      "blocos_disponiveis": ["on-flag", "advance", "attack", "defend", "repeat", "if-else"],
-      "solucao_referencia": { "pilhas": [[
-        { "id": "r1", "tipo": "on-flag" },
-        { "id": "r2", "tipo": "advance" },
-        { "id": "r3", "tipo": "if-else", "corpo": [
-          { "id": "r4", "tipo": "attack" }
-        ] }
-      ]] }
-    },
-    {
-      "fase_id": "F06",
-      "ordem": 6,
-      "titulo": "Duelo longo",
+      "titulo": "Contra-ataque",
       "conceito_id": "combinacao",
+      "instrucao": "O inimigo ficou mais forte! Ele contra-ataca depois de cada golpe. Defenda-se no momento certo!",
       "blocos_disponiveis": ["on-flag", "advance", "attack", "defend", "repeat", "if-else"],
+      "_bloco_conceito_nota": "Declarado a mao, como na F01. 'combinacao' nao se resume a um bloco e a deducao responderia nulo, apagando o indicador 'venceu aplicando o conceito?' justamente na fase final. O que a F05 cobra de novo e defender depois de cada golpe, dentro da repeticao - entao o indicador pergunta: quem venceu, venceu defendendo?",
+      "bloco_conceito": "defend",
       "solucao_referencia": { "pilhas": [[
         { "id": "r1", "tipo": "on-flag" },
         { "id": "r2", "tipo": "repeat", "corpo": [
-          { "id": "r3", "tipo": "if-else", "corpo": [
-            { "id": "r4", "tipo": "attack" }
-          ] },
-          { "id": "r5", "tipo": "advance" }
+          { "id": "r3", "tipo": "attack" },
+          { "id": "r4", "tipo": "defend" }
         ] }
       ]] }
     }

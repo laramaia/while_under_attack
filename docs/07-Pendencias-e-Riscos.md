@@ -18,7 +18,7 @@ status Resolvida, com o link.
 | PD-003 | Prazo final e marcos (banca, Feira dos PEIs) | Plano | **Alto** |
 | PD-004 | Forma de distribuição do jogo: navegador, PWA ou APK | ADR-007, login | Médio |
 | PD-005 | Onde hospedar **os dois serviços**; existe orçamento? *(o banco já foi resolvido — ver abaixo)* | Implantação | **Alto** |
-| PD-006 | Lista oficial de conceitos, fases e soluções de referência. **Parcial:** a F01 e a F02 deixaram de ser hipótese em 18/11/2026 — são as do jogo. Da F03 à F06 continua proposta | Catálogo, RN-014 | **Alto** |
+| PD-006 | Lista oficial de conceitos, fases e soluções de referência. **Parcial:** desde 06/12/2026 as cinco fases do catálogo são as cinco do jogo. Continuam propostos os conceitos da F03 à F05 e as soluções de referência | Catálogo, RN-014 | **Alto** |
 | PD-008 | Editar o programa durante a pausa encerra a tentativa? | RN-009, EV-05 | Médio |
 | PD-010 | Fases são liberadas em ordem ou ficam todas abertas? | RN-017 | Médio |
 | PD-012 | Se algum testador for menor de idade: termo de consentimento dos responsáveis | LGPD | **Alto se houver** |
