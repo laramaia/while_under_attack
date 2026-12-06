@@ -50,6 +50,15 @@ export class Hero {
     this.sprite.once('animationcomplete', () => this.sprite.setTexture(HERO_IDLE));
   }
 
+  defend(): void {
+    this.sprite.play('hero_defend');
+  }
+
+  lowerShield(): void {
+    this.sprite.stop();
+    this.sprite.setTexture(HERO_IDLE);
+  }
+
   advance(): Promise<void> {
     this.sprite.play('hero_move');
 

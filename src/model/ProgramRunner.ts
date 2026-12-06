@@ -20,9 +20,14 @@ export class ProgramRunner extends Phaser.Events.EventEmitter {
   private stopRequested = false;
   private paused = false;
   private current: BlockInstance | null = null;
+  private counterDamage = 0;
 
   constructor(private gameArea: GameArea) {
     super();
+  }
+
+  setCounterDamage(damage: number): void {
+    this.counterDamage = damage;
   }
 
   get running(): boolean {
@@ -104,13 +109,20 @@ export class ProgramRunner extends Phaser.Events.EventEmitter {
         if (this.gameArea.isEnemyInRange()) {
           this.gameArea.damageEnemy(ATTACK_DAMAGE);
           await this.gameArea.waitNextEnemyReady();
+          await this.wait(800);
+
+          if (this.counterDamage > 0) {
+            void this.gameArea.enemyCounterAttack();
+          }
+        } else {
+          await this.wait(800);
         }
-        await this.wait(800);
         break;
 
       case 'defend':
-        console.log('Executando: Defender');
-        await this.wait(600);
+        this.gameArea.heroDefend();
+        await this.wait(1000);
+        this.gameArea.heroLowerShield();
         break;
 
       case 'advance':
@@ -126,6 +138,13 @@ export class ProgramRunner extends Phaser.Events.EventEmitter {
         break;
 
       case 'if-else':
+        // RN-019 / PD-013: Implementação básica de condicional
+        // Por enquanto, a condição é fixa: "inimigo ao alcance"
+        if (this.gameArea.isEnemyInRange()) {
+          for (const innerRoot of block.inner) {
+            await this.executeChain(innerRoot);
+          }
+        }
         break;
     }
   }

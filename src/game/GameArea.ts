@@ -21,6 +21,7 @@ export class GameArea extends Phaser.GameObjects.Container {
 
   heroHp = HERO_MAX_HP;
   enemyHp = ENEMY_MAX_HP;
+  private isHeroDefending = false;
 
   constructor(scene: Phaser.Scene) {
     super(scene, 0, 0);
@@ -56,6 +57,16 @@ export class GameArea extends Phaser.GameObjects.Container {
     this.heroEntity.attack();
   }
 
+  heroDefend(): void {
+    this.isHeroDefending = true;
+    this.heroEntity.defend();
+  }
+
+  heroLowerShield(): void {
+    this.isHeroDefending = false;
+    this.heroEntity.lowerShield();
+  }
+
   heroAdvance(): Promise<void> {
     return this.heroEntity.advance();
   }
@@ -69,6 +80,7 @@ export class GameArea extends Phaser.GameObjects.Container {
 
   resetHp(maxHp: number = ENEMY_MAX_HP): void {
     this.heroHp = HERO_MAX_HP;
+    this.isHeroDefending = false;
     this.enemyHp = this.enemyEntity.getInitialHp(maxHp);
   }
 
@@ -85,6 +97,11 @@ export class GameArea extends Phaser.GameObjects.Container {
         this.enemyHp = nextHp;
       });
     }
+  }
+
+  async enemyCounterAttack(): Promise<void> {
+    await this.enemyEntity.lunge();
+    this.damageHero(ENEMY_DAMAGE);
   }
 
   async waitNextEnemyReady(): Promise<void> {
@@ -145,6 +162,10 @@ export class GameArea extends Phaser.GameObjects.Container {
   }
 
   damageHero(amount: number): void {
+    if (this.isHeroDefending) {
+      return;
+    }
+
     const before = this.heroHp;
     this.heroHp = Math.max(0, this.heroHp - amount);
     if (before > 0 && this.heroHp === 0) {

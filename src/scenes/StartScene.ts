@@ -127,7 +127,7 @@ export class StartScene extends Phaser.Scene {
 
   private startNewGame(): void {
     clearProgress();
-    this.scene.start('BattleScene', { faseId: LEVELS[0].faseId });
+    this.scene.start('BattleScene', { level: LEVELS[0] });
   }
 
   private showNewGameConfirmation(faseSalva: string): void {
@@ -160,7 +160,8 @@ export class StartScene extends Phaser.Scene {
     overlay.querySelector('[data-cancelar]')?.addEventListener('click', fechar);
     overlay.querySelector('[data-confirmar]')?.addEventListener('click', () => {
       fechar();
-      this.startNewGame();
+      clearProgress();
+      this.scene.start('BattleScene', { faseId: LEVELS[0].faseId });
     });
     overlay.addEventListener('click', (e) => {
       if (e.target === overlay) fechar();

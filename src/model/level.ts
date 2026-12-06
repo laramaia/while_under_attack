@@ -20,6 +20,7 @@ export interface Level {
   advanceDistance?: number;
   instruction?: string;
   enemies?: EnemyEncounter[];
+  counterDamage?: number;
 }
 
 export const LEVELS: Level[] = [
@@ -55,7 +56,7 @@ export const LEVELS: Level[] = [
     enemy: 'cursed_knight',
     enemyHits: 1,
     planTimeMs: DEFAULT_PLAN_TIME_MS,
-    blocks: ['on-flag', 'advance', 'attack', 'defend', 'repeat'],
+    blocks: ['on-flag', 'advance', 'attack', 'repeat'],
     enemyStopX: 650,
     advanceDistance: 150,
     instruction: 'Três inimigos surgiram no caminho! Como você pode repetir a sequência para enfrentar todos eles?',
@@ -68,18 +69,12 @@ export const LEVELS: Level[] = [
   {
     faseId: 'F05',
     enemy: 'cursed_knight',
-    enemyHits: 1,
-    planTimeMs: DEFAULT_PLAN_TIME_MS,
-    blocks: ['on-flag', 'advance', 'attack', 'defend', 'repeat', 'if-else'],
-    enemyStopX: 520,
-  },
-  {
-    faseId: 'F06',
-    enemy: 'cursed_knight',
     enemyHits: 3,
     planTimeMs: DEFAULT_PLAN_TIME_MS,
     blocks: ['on-flag', 'advance', 'attack', 'defend', 'repeat', 'if-else'],
     enemyStopX: 520,
+    counterDamage: 100,
+    instruction: 'O inimigo ficou mais forte! Ele contra-ataca depois de cada golpe. Defenda-se no momento certo!',
   },
 ];
 
@@ -102,19 +97,6 @@ export function enemyHpOf(level: Level): number {
   return level.enemyHits * ATTACK_DAMAGE;
 }
 
-/**
- * Como a fase e chamada para quem esta jogando.
- *
- * O `faseId` (`F03`) e identificador interno: ele viaja na telemetria, no
- * catalogo e no BI, e nenhuma dessas tres coisas e vista por um aluno. Foi
- * exatamente por isso que o `F0X` saiu das telas do dashboard. Aqui vale o
- * mesmo: a pessoa sabe que esta na terceira fase de seis, nao que esta na
- * "F03".
- *
- * Os titulos de verdade ("Golpe atras de golpe") moram no catalogo-fases.json,
- * do lado do BI, e o jogo ainda nao le esse arquivo. Enquanto nao ler, a
- * posicao na sequencia ja diz o suficiente e nao depende de nada novo.
- */
 export function rotuloDaFase(faseId: string): string {
   const indice = LEVELS.findIndex((l) => l.faseId === faseId);
   if (indice < 0) return faseId;

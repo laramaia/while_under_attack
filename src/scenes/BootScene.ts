@@ -6,6 +6,8 @@ const CURSED_KNIGHT_MOVE_FRAMES = 29;
 const HERO_MOVE_FRAMES = 2;
 const HERO_MOVE_FRAME_RATE = 6;
 const ANIMATION_FRAME_RATE = 14;
+const HERO_DEFEND_FRAMES = 1;
+const HERO_DEFEND_FRAME_RATE = 6;
 
 const pad = (n: number): string => String(n).padStart(4, '0');
 
@@ -74,6 +76,11 @@ export class BootScene extends Phaser.Scene {
       'assets/characters/hero/attack',
       HERO_ATTACK_FRAMES,
     );
+    this.loadFrames(
+      'hero_defend',
+      'assets/characters/hero/defend',
+      HERO_DEFEND_FRAMES,
+    );
     this.load.image(
       'enemy_idle',
       'assets/characters/enemies/enemy_idle.png',
@@ -100,43 +107,57 @@ export class BootScene extends Phaser.Scene {
     }
   }
 
+  private createAnimation(
+    key: string,
+    framePrefix: string,
+    totalFrames: number,
+    frameRate: number,
+    repeat?: number,
+  ): void {
+    if (this.anims.exists(key)) return;
+
+    this.anims.create({
+      key,
+      frames: Array.from(
+        { length: totalFrames },
+        (_, i) => ({
+          key: `${framePrefix}_${pad(i + 1)}`,
+        }),
+      ),
+      frameRate,
+      repeat,
+    });
+  }
+
   private createAnimations(): void {
-    if (!this.anims.exists('hero_attack')) {
-      this.anims.create({
-        key: 'hero_attack',
-        frames: Array.from(
-          { length: HERO_ATTACK_FRAMES },
-          (_, i) => ({
-            key: `hero_attack_${pad(i + 1)}`,
-          }),
-        ),
-        frameRate: ANIMATION_FRAME_RATE,
-      });
-    }
+    this.createAnimation(
+      'hero_attack',
+      'hero_attack',
+      HERO_ATTACK_FRAMES,
+      ANIMATION_FRAME_RATE,
+    );
 
-    if (!this.anims.exists('hero_move')) {
-      this.anims.create({
-        key: 'hero_move',
-        frames: Array.from(
-          { length: HERO_MOVE_FRAMES },
-          (_, i) => ({ key: `hero_move_${pad(i + 1)}` }),
-        ),
-        frameRate: HERO_MOVE_FRAME_RATE,
-        repeat: -1,
-      });
-    }
+    this.createAnimation(
+      'hero_move',
+      'hero_move',
+      HERO_MOVE_FRAMES,
+      HERO_MOVE_FRAME_RATE,
+      -1,
+    );
 
-    if (!this.anims.exists('cursed_knight_move')) {
-      this.anims.create({
-        key: 'cursed_knight_move',
-        frames: Array.from(
-          { length: CURSED_KNIGHT_MOVE_FRAMES },
-          (_, i) => ({
-            key: `cursed_knight_${pad(i + 1)}`,
-          }),
-        ),
-        frameRate: ANIMATION_FRAME_RATE,
-      });
-    }
+    this.createAnimation(
+      'hero_defend',
+      'hero_defend',
+      HERO_DEFEND_FRAMES,
+      HERO_DEFEND_FRAME_RATE,
+      -1,
+    );
+
+    this.createAnimation(
+      'cursed_knight_move',
+      'cursed_knight',
+      CURSED_KNIGHT_MOVE_FRAMES,
+      ANIMATION_FRAME_RATE,
+    );
   }
 }

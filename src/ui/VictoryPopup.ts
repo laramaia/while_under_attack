@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { DEATH_DEPTH, GAME_FONT, GAME_H, GAME_W } from '../config';
 import { getVisibleArea } from '../utils/viewport';
 import { createHandTitle, createNineSlicePanel, createStoneButton } from './HandUi';
+import { clearProgress } from '../model/progress';
 
 const PANEL_W = 560;
 const PANEL_H = 380;
@@ -57,6 +58,7 @@ export class VictoryPopup {
       () => {
         const cb = this.onRestart;
         this.hide();
+        clearProgress();
         cb?.();
       },
       '26px',

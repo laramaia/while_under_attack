@@ -10,7 +10,7 @@ import { PlanTimer } from '../ui/PlanTimer';
 import { DeathPopup } from '../ui/DeathPopup';
 import { VictoryPopup } from '../ui/VictoryPopup';
 import { getVisibleArea } from '../utils/viewport';
-import { GAME_H, GAME_W, GROUND_FOOT_MARGIN, GROUND_Y_BASE } from '../config';
+import { GAME_H, GAME_W, GROUND_Y_BASE } from '../config';
 import { telemetry } from '../telemetry/telemetry';
 import { serializarPrograma } from '../telemetry/programa';
 import { LEVELS, Level, getLevel, enemyHpOf, getNextLevel } from '../model/level';
@@ -19,6 +19,7 @@ import { PauseMenu } from '../ui/PauseMenu';
 
 export class BattleScene extends Phaser.Scene {
   private gameArea!: GameArea;
+  private runner!: ProgramRunner;
   private editor!: EditorPanel;
   private background!: Phaser.GameObjects.Image;
   private timer!: PlanTimer;
@@ -86,6 +87,7 @@ export class BattleScene extends Phaser.Scene {
     const gameArea = new GameArea(this);
     this.gameArea = gameArea;
     const runner = new ProgramRunner(gameArea);
+    this.runner = runner;
 
     this.paused = false;
     this.exiting = false;
@@ -101,6 +103,8 @@ export class BattleScene extends Phaser.Scene {
     this.editor = new EditorPanel(this, createDefaultCatalog(this.currentLevel.blocks));
     this.editor.setDepth(500);
     this.add.existing(this.editor);
+
+    runner.setCounterDamage(this.currentLevel.counterDamage ?? 0);
 
     this.timer = new PlanTimer(this);
     this.deathPopup = new DeathPopup(this);
@@ -135,6 +139,8 @@ export class BattleScene extends Phaser.Scene {
     this.timer.stop();
 
     const level = this.currentLevel;
+    runner.setCounterDamage(level.counterDamage ?? 0);
+    gameArea.configureEncounters(level);
     gameArea.resetHp(enemyHpOf(level));
     gameArea.resetPositions();
     this.editor.close();
@@ -174,10 +180,7 @@ export class BattleScene extends Phaser.Scene {
       fase_id: this.currentLevel.faseId,
       programa,
       disparo,
-      tempo_edicao_ms:
-        disparo === 'tempo_esgotado'
-          ? this.currentLevel.planTimeMs
-          : this.timer.getElapsedMs(this.currentLevel.planTimeMs),
+      tempo_edicao_ms: Math.round(this.execStart - this.editStart),
     });
 
     if (executavel) {
@@ -200,13 +203,13 @@ export class BattleScene extends Phaser.Scene {
     const tentativaId = this.tentativaId;
     if (!tentativaId) return;
 
-    if (!fim.interrompida && gameArea.enemyHp > 0 && gameArea.heroHp > 0) {
+    if (!fim.interrompida && !gameArea.allEnemiesDefeated && gameArea.heroHp > 0) {
       await gameArea.enemyAttacksUntilHeroDies();
     }
 
     const resultado = fim.interrompida
       ? 'interrompida'
-      : gameArea.enemyHp <= 0
+      : gameArea.allEnemiesDefeated
         ? 'vitoria'
         : 'derrota';
 
@@ -235,6 +238,7 @@ export class BattleScene extends Phaser.Scene {
       const next = getNextLevel(this.currentLevel.faseId);
       if (next) {
         this.currentLevel = next;
+        runner.setCounterDamage(next.counterDamage ?? 0);
         saveProgress(next.faseId);
         this.editor.workspace.clearBlocks();
         this.editor.updateCatalog(createDefaultCatalog(next.blocks));
@@ -245,6 +249,7 @@ export class BattleScene extends Phaser.Scene {
         this.victoryPopup.show(
           () => {
             this.currentLevel = LEVELS[0];
+            runner.setCounterDamage(LEVELS[0].counterDamage ?? 0);
             saveProgress(LEVELS[0].faseId);
             this.editor.workspace.clearBlocks();
             this.editor.updateCatalog(createDefaultCatalog(LEVELS[0].blocks));
@@ -278,12 +283,10 @@ export class BattleScene extends Phaser.Scene {
       this.background
         .setOrigin(0.5, 1)
         .setPosition(GAME_W / 2, top + height)
-        .setScale(
-          Math.max(width / this.background.width, height / this.background.height),
-        );
-    }
+        .setScale(Math.max(width / this.background.width, height / this.background.height));
 
-    this.placeGround();
+      this.placeGround();
+    }
   }
 
   private pauseGame(runner: ProgramRunner): void {
