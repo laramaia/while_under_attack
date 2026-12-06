@@ -16,17 +16,18 @@ export class LoginScene extends Phaser.Scene {
 
   create(): void {
     this.background = AddBackground(this);
-    this.fitCamera();
 
     const onResize = () => this.fitCamera();
     this.scale.on('resize', onResize);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off('resize', onResize);
       this.overlay?.remove();
+      this.overlay = undefined;
     });
 
     this.aplicarTemaSalvo();
     this.overlay = this.montarFormulario();
+    this.fitCamera();
   }
 
   private aplicarTemaSalvo(): void {
@@ -52,6 +53,11 @@ export class LoginScene extends Phaser.Scene {
     this.background.setScale(
       Math.max(width / this.background.width, height / this.background.height),
     );
+
+    if (this.overlay) {
+      const compact = this.scale.height < 640 || this.scale.width < 650;
+      this.overlay.classList.toggle('wua-overlay--compact', compact);
+    }
   }
 
   private montarFormulario(): HTMLDivElement {

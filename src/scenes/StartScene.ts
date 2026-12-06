@@ -4,14 +4,8 @@ import { AddBackground } from '../game/AddBackground';
 import { LEVELS, rotuloDaFase } from '../model/level';
 import { clearProgress, getSavedProgress } from '../model/progress';
 import { createNineSlicePanel } from '../ui/HandUi';
+import { getVisibleArea } from '../utils/viewport';
 
-/**
- * Tela de Play do jogo (seção 4.5):
- * - Usa `botao_jogar_com_texto.png` (vermelho) e `botao_continuar_com_texto.png` (cinza).
- * - "Continuar" aparece quando há progresso salvo e retoma exatamente da fase salva.
- * - "Jogar" inicia do começo; se houver progresso salvo, pede confirmação na janela
- *   nova antes de apagar o progresso anterior.
- */
 export class StartScene extends Phaser.Scene {
   private background!: Phaser.GameObjects.Image;
   private logo!: Phaser.GameObjects.Image;
@@ -48,7 +42,6 @@ export class StartScene extends Phaser.Scene {
 
     const saved = getSavedProgress();
 
-    // Botão JOGAR (pedra vermelha 3D com texto desenhado)
     this.playButton = this.createGraphicButton('ui_btn_jogar_texto', 310, () => {
       const currentSaved = getSavedProgress();
       if (currentSaved) {
@@ -58,7 +51,6 @@ export class StartScene extends Phaser.Scene {
       }
     });
 
-    // Botão CONTINUAR (pedra cinza com musgo) — aparece quando há progresso salvo
     if (saved) {
       this.continueButton = this.createGraphicButton('ui_btn_continuar_texto', 290, () => {
         this.scene.start('BattleScene', { faseId: saved.faseId });
@@ -127,7 +119,7 @@ export class StartScene extends Phaser.Scene {
 
   private startNewGame(): void {
     clearProgress();
-    this.scene.start('BattleScene', { level: LEVELS[0] });
+    this.scene.start('BattleScene', { faseId: LEVELS[0].faseId, level: LEVELS[0] });
   }
 
   private showNewGameConfirmation(faseSalva: string): void {
@@ -160,8 +152,7 @@ export class StartScene extends Phaser.Scene {
     overlay.querySelector('[data-cancelar]')?.addEventListener('click', fechar);
     overlay.querySelector('[data-confirmar]')?.addEventListener('click', () => {
       fechar();
-      clearProgress();
-      this.scene.start('BattleScene', { faseId: LEVELS[0].faseId });
+      this.startNewGame();
     });
     overlay.addEventListener('click', (e) => {
       if (e.target === overlay) fechar();
@@ -172,37 +163,39 @@ export class StartScene extends Phaser.Scene {
   }
 
   private updateLayout(): void {
-    const screenWidth = this.scale.width;
-    const screenHeight = this.scale.height;
-    const scaleX = screenWidth / GAME_W;
-    const scaleY = screenHeight / GAME_H;
-    const zoom = Math.min(scaleX, scaleY);
+    const { zoom, top, width, height } = getVisibleArea(this);
+    const centerX = GAME_W / 2;
+    const centerY = top + height / 2;
 
     this.cameras.main.setZoom(zoom);
     this.cameras.main.centerOn(GAME_W / 2, GAME_H / 2);
 
     if (this.background) {
-      this.background.setPosition(GAME_W / 2, GAME_H / 2);
-      const effectiveWidth = screenWidth / zoom;
-      const effectiveHeight = screenHeight / zoom;
-      const bgScaleX = effectiveWidth / this.background.width;
-      const bgScaleY = effectiveHeight / this.background.height;
-      this.background.setScale(Math.max(bgScaleX, bgScaleY));
+      this.background
+        .setOrigin(0.5, 1)
+        .setPosition(centerX, top + height)
+        .setScale(Math.max(width / this.background.width, height / this.background.height));
     }
 
     const hasContinue = Boolean(this.continueButton);
+    const compact = height < 620 || width < 650;
 
     if (this.logo) {
-      this.logo.setScale(hasContinue ? 0.25 : 0.30);
-      this.logo.setPosition(GAME_W / 2, (GAME_H / 2) - (hasContinue ? 178 : 120));
+      const logoScale = hasContinue ? (compact ? 0.2 : 0.24) : compact ? 0.24 : 0.3;
+      const logoOffset = hasContinue ? (compact ? 140 : 172) : compact ? 95 : 120;
+      this.logo.setScale(logoScale).setPosition(centerX, centerY - logoOffset);
     }
 
     if (this.continueButton && this.savedChip) {
-      this.continueButton.setPosition(GAME_W / 2, (GAME_H / 2) + 58);
-      this.playButton.setPosition(GAME_W / 2, (GAME_H / 2) + 166);
-      this.savedChip.setPosition(GAME_W / 2, (GAME_H / 2) + 248);
+      const step1 = compact ? 42 : 58;
+      const step2 = compact ? 124 : 166;
+      const step3 = compact ? 186 : 244;
+
+      this.continueButton.setPosition(centerX, centerY + step1);
+      this.playButton.setPosition(centerX, centerY + step2);
+      this.savedChip.setPosition(centerX, centerY + step3);
     } else if (this.playButton) {
-      this.playButton.setPosition(GAME_W / 2, (GAME_H / 2) + 120);
+      this.playButton.setPosition(centerX, centerY + (compact ? 95 : 120));
     }
   }
 }
