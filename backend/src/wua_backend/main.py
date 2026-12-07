@@ -42,6 +42,22 @@ app.add_middleware(
 )
 
 
+class PedidoRegistro(BaseModel):
+    usuario: str
+    senha: str
+
+
+@app.post("/auth/register", status_code=status.HTTP_201_CREATED, tags=["acesso"])
+def register(pedido: PedidoRegistro) -> dict[str, Any]:
+    """Cadastra um novo jogador e devolve o token JWT."""
+    usuario = auth.registrar_jogador(pedido.usuario, pedido.senha)
+    return {
+        "token": auth.emitir_token(usuario),
+        "jogador_id": usuario.jogador_id,
+        "nome_exibicao": usuario.nome_exibicao,
+        "perfil": usuario.perfil,
+    }
+
 class PedidoLogin(BaseModel):
     usuario: str
     senha: str

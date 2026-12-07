@@ -1,7 +1,8 @@
 """Autenticacao por usuario e senha com hash bcrypt e token JWT (ADR-004, RN-002, RN-006).
 
 Este modulo implementa a autenticacao real do back-end:
-- Conferencia de senha contra o hash bcrypt gravado pelo seed em app.jogador (ADR-004).
+- Conferencia de senha contra o hash bcrypt gravado em app.jogador (ADR-004).
+- Cadastro de jogador com perfil fixo 'jogador' e hash bcrypt.
 - Emissao e validacao de token JWT assinado (HS256) com prazo de expiracao.
 - Dependencia FastAPI `usuario_atual` que extrai a identidade do jogador a partir do
   cabecalho Authorization: Bearer <token> (RN-006).
@@ -46,6 +47,12 @@ class Usuario:
         return self.perfil == "professor"
 
 
+def _gerar_hash_senha(senha: str) -> str:
+    """Gera hash bcrypt para gravacao em app.jogador (ADR-004)."""
+    sal = bcrypt.gensalt(rounds=12)
+    return bcrypt.hashpw(senha.encode("utf-8"), sal).decode("utf-8")
+
+
 def _verificar_senha(senha: str, senha_hash: str) -> bool:
     """Confere a senha em texto contra o hash bcrypt (ADR-004)."""
     try:
@@ -54,6 +61,62 @@ def _verificar_senha(senha: str, senha_hash: str) -> bool:
         # Caso a conta tenha um hash legado nao-bcrypt (ex.: PBKDF2 do gerador sintetico),
         # falha de forma segura sem levantar erro 500.
         return False
+
+
+def registrar_jogador(usuario: str, senha: str) -> Usuario:
+    """Cadastra um novo jogador seguindo as regras de usuario/nome_exibicao do seed."""
+    usuario_limpo = usuario.strip()
+    if not usuario_limpo or " " in usuario_limpo:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="usuario invalido",
+        )
+
+    if len(senha) < 4:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="senha muito curta",
+        )
+
+    senha_hash = _gerar_hash_senha(senha)
+
+    with db.conectar() as conexao, conexao.cursor() as cursor:
+        cursor.execute(
+            """
+            insert into app.jogador (usuario, senha_hash, nome_exibicao, perfil)
+            values (%(usuario)s, %(senha_hash)s, %(nome_exibicao)s, 'jogador')
+            on conflict (usuario) do nothing
+            returning jogador_id, usuario, nome_exibicao, perfil
+            """,
+            {
+                "usuario": usuario_limpo,
+                "senha_hash": senha_hash,
+                "nome_exibicao": usuario_limpo,
+            },
+        )
+        linha = cursor.fetchone()
+        conexao.commit()
+
+    if linha is None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="usuario ja existe",
+        )
+
+    if isinstance(linha, dict):
+        return Usuario(
+            jogador_id=linha["jogador_id"],
+            usuario=linha["usuario"],
+            nome_exibicao=linha["nome_exibicao"],
+            perfil=linha["perfil"],
+        )
+
+    return Usuario(
+        jogador_id=linha[0],
+        usuario=linha[1],
+        nome_exibicao=linha[2],
+        perfil=linha[3],
+    )
 
 
 def autenticar(usuario: str, senha: str) -> Usuario | None:

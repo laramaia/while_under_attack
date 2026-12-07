@@ -86,6 +86,9 @@ export class LoginScene extends Phaser.Scene {
         </div>
         <p data-erro class="wua-erro" role="alert"></p>
         <button type="submit" class="wua-btn wua-btn--block">Entrar</button>
+        <div class="wua-actions">
+          <button type="button" class="wua-btn wua-btn--gray wua-btn--sm" data-ir-cadastro>Criar conta</button>
+        </div>
       </form>
       <img src="/ui-novo/decoracao/vegetacao_e_pedras_canto_inferior_esquerdo.png"
            alt="" aria-hidden="true" class="wua-decor" />`;
@@ -98,8 +101,16 @@ export class LoginScene extends Phaser.Scene {
     btnTema.addEventListener('click', () => {
       const proximo = this.temaEscuro() ? 'claro' : 'escuro';
       document.documentElement.dataset.tema = proximo;
-      try { localStorage.setItem('wua.tema', proximo); } catch { /* ignore */ }
+      try {
+        localStorage.setItem('wua.tema', proximo);
+      } catch {
+        /* ignore */
+      }
       updateThemeLabel();
+    });
+
+    overlay.querySelector('[data-ir-cadastro]')?.addEventListener('click', () => {
+      this.scene.start('RegisterScene');
     });
 
     const form = overlay.querySelector('form') as HTMLFormElement;
@@ -124,7 +135,10 @@ export class LoginScene extends Phaser.Scene {
         const sessao = await login(usuario, senha);
         setProgressUser(sessao.jogador_id);
         if (sessao.perfil === 'jogador') {
-          telemetry.iniciarSessao(sessao.token, sessao.jogador_id);
+          const jogadorId = Number(sessao.jogador_id);
+          if (Number.isFinite(jogadorId)) {
+            telemetry.iniciarSessao(sessao.token, jogadorId);
+          }
         }
         this.scene.start('StartScene');
       } catch (err) {

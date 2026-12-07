@@ -3,6 +3,7 @@ import { BootScene } from './scenes/BootScene';
 import { StartScene } from './scenes/StartScene';
 import { BattleScene } from './scenes/BattleScene';
 import { LoginScene } from './scenes/LoginScene';
+import { RegisterScene } from './scenes/RegisterScene';
 
 new Phaser.Game({
   type: Phaser.AUTO,
@@ -15,5 +16,5 @@ new Phaser.Game({
     height: '100%',
   },
   input: { activePointers: 2 },
-  scene: [BootScene, StartScene, BattleScene, LoginScene],
+  scene: [BootScene, StartScene, BattleScene, RegisterScene, LoginScene],
 });
