@@ -173,13 +173,26 @@ Esta é a progressão que **os blocos existentes conseguem ensinar**:
 | F01 | Primeiros passos | Evento | — | Uma ação só: apertar play e ver o programa rodar |
 | F02 | Fora de alcance | Sequência | `advance` | O inimigo para longe: avançar antes de atacar |
 | F03 | Golpe atrás de golpe | Repetição com número fixo | `repeat` | Inimigo que aguenta vários ataques, sem copiar blocos |
-| F04 | Ele aguenta mais | *(reforço da F03)* | — | Repetir com mais de um bloco no corpo |
-| F05 | Só quando der | Condicional | `if-else` | Atacar somente quando der |
-| F06 | Duelo longo | Combinação | — | Condicional dentro de repetição |
+| F04 | Três inimigos | *(reforço da F03)* | — | Três inimigos em fila: repetir avançar + atacar |
+| F05 | Contra-ataque | Combinação | `defend` *(declarado)* | O inimigo revida cada golpe: repetir atacar + defender |
 
-**A F01 e a F02 são as que o jogo tem.** Foram descritas pela equipe do jogo em
-18/11/2026 e o catálogo passou a segui-las. Da F03 em diante a progressão
-continua sendo proposta (PD-006).
+**As cinco são as fases que o jogo tem.** A F01 e a F02 foram descritas pela
+equipe do jogo em 18/11/2026. Em 06/12/2026 a equipe do jogo **tirou a F06** e
+**refez a F05**, e o catálogo passou a seguir as cinco. A F05 deixou de ser a
+fase do `if-else`: o bloco continua na Palette, mas com a condição fixa
+"inimigo ao alcance" e o inimigo parado ao alcance, ele não muda nada — por
+isso o conceito `condicional` saiu da lista. O bloco do conceito da F05 é
+declarado à mão (`defend`), como o da F01: `combinacao` não se resume a um bloco
+e a dedução devolveria nulo.
+
+> **A `catalog_version` não subiu nessa mudança, e foi de propósito.** A
+> `gold.dim_fase` guarda uma versão só e o fato junta com ela por
+> `(fase_id, catalog_version)`. Subir a versão tiraria do dashboard todo o
+> histórico — o incidente de 18/11 (RS-03, REC-003). O preço, aceito: as
+> tentativas reais da F06 antiga vão para a quarentena da silver como "fase fora
+> do catálogo" (continuam na bronze, RN-016), e as da F05 antiga ficam
+> misturadas com as da F05 nova sob o mesmo `fase_id`. Guardar mais de uma
+> versão na `dim_fase` resolveria as duas coisas e fica para depois.
 
 ### Por que a F01 não ensina sequência
 
@@ -305,3 +318,4 @@ hora, em vez de virar número errado no dashboard.
 | 16/11/2026 | Seção 1 reescrita com os blocos e identificadores reais do jogo. Formato do arquivo atualizado com `rotulo`, `inicia_pilha`, `tem_corpo` e `vezes_fixas`. Nova seção 3 documentando fases de introdução e reforço (RN-020), que antes só existiam no ETL. Progressão reduzida a quatro conceitos: **repetição com condição saiu por não haver bloco** (PD-017). Novas seções 5 e 6: de onde sai o `fase_id` das fases em construção (**PD-018**) e o catálogo e o jogo ainda serem duas listas |
 | 16/11/2026 | **O motor de execução entrou na `main`.** Seção 1 ganha o que ele faz de fato: só o `on-flag` executa (**PD-021**) e várias pilhas com `on-flag` rodam em sequência. Rótulos `Avançar` e `Se / Senão` corrigidos — estavam sem acento, divergindo do jogo. Seção 6 registra que a troca de `color` por `colorKey` passou sem aviso |
 | 18/11/2026 | **A F01 e a F02 do jogo entraram no catálogo**, descritas pela equipe do jogo, e as fases seguintes andaram uma posição (são seis agora). A F01 passou a ter o conceito `evento` e a `sequencia` passou para a F02, com o porquê e a alternativa descartada na seção 4. Nova seção 3.1: o bloco do conceito deixou de depender da ordem do JSON e passa a ser desempatado pela solução de referência. O `on-start` saiu de `blocos_disponiveis` de todas as fases — está na Palette e não executa ([issue #4](https://github.com/laramaia/while_under_attack/issues/4)). Seção 5 reescrita: a Palette ainda não filtra por fase, e o indicador de conceito da F02 é sempre 100% por construção. `catalog_version` **2026.11.2-rascunho** |
+| 06/12/2026 | **O catálogo passou a ter as cinco fases do jogo.** A F06 saiu, a F05 foi refeita (contra-ataque e `defend`, conceito `combinacao`, bloco do conceito declarado), a F04 virou "Três inimigos", e a F03 e a F04 perderam o `defend`, que o jogo não oferece nelas. O conceito `condicional` saiu: nenhuma fase o exige. A **`catalog_version` não subiu**, com o porquê e o preço na seção 4 |

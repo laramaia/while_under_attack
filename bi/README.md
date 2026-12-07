@@ -545,7 +545,7 @@ mantém o sufixo `-rascunho`. O que deixou de ser hipótese foram os blocos.
 
 - **PD-006** — `catalogo-fases.json` (na raiz do repositório) está numa versão
   **provisória**, montada a partir da hipótese de progressão do Catálogo de
-  Fases. As seis fases, os conceitos e as soluções de referência precisam ser
+  Fases. As cinco fases, os conceitos e as soluções de referência precisam ser
   confirmados. A `catalog_version` termina em `-rascunho` justamente para isso.
   A F04 está ali como exemplo de **fase de reforço**, para o indicador ter o que
   mostrar. **A F01 e a F02 deixaram de ser hipótese em 18/11/2026**: são as duas
