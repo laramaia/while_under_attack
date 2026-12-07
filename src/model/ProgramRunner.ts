@@ -21,6 +21,7 @@ export class ProgramRunner extends Phaser.Events.EventEmitter {
   private paused = false;
   private current: BlockInstance | null = null;
   private counterDamage = 0;
+  private pendingCounterAttack = false;
 
   constructor(private gameArea: GameArea) {
     super();
@@ -57,6 +58,7 @@ export class ProgramRunner extends Phaser.Events.EventEmitter {
     this.stopRequested = false;
     this.paused = false;
     this.current = null;
+    this.pendingCounterAttack = false;
 
     let interrompida = false;
     let concluido = true;
@@ -65,6 +67,8 @@ export class ProgramRunner extends Phaser.Events.EventEmitter {
       for (const start of roots.filter((b) => b.template.id === 'on-flag')) {
         await this.executeChain(start.nextBlock);
       }
+      // Se sobrou contra-ataque pendente no fim
+      await this.resolvePendingCounter();
     } catch (e) {
       if (!(e instanceof Abort)) {
         this.isRunning = false;
@@ -102,17 +106,27 @@ export class ProgramRunner extends Phaser.Events.EventEmitter {
     if (this.gameArea.allEnemiesDefeated || this.gameArea.heroHp <= 0) throw new Abort(false);
   }
 
+  private async resolvePendingCounter(): Promise<void> {
+    if (this.pendingCounterAttack && this.counterDamage > 0 && this.gameArea.enemyHp > 0) {
+      this.pendingCounterAttack = false;
+      await this.wait(300);
+      await this.gameArea.enemyCounterAttack(this.counterDamage);
+    }
+  }
+
   private async executeSingleBlock(block: BlockInstance): Promise<void> {
     switch (block.template.id) {
       case 'attack':
+        await this.resolvePendingCounter();
+
         this.gameArea.heroAttack();
         if (this.gameArea.isEnemyInRange()) {
           this.gameArea.damageEnemy(ATTACK_DAMAGE);
           await this.gameArea.waitNextEnemyReady();
-          await this.wait(800);
+          await this.wait(400);
 
           if (this.counterDamage > 0 && this.gameArea.enemyHp > 0) {
-            await this.gameArea.enemyCounterAttack(this.counterDamage);
+            this.pendingCounterAttack = true;
           }
         } else {
           await this.wait(800);
@@ -121,7 +135,13 @@ export class ProgramRunner extends Phaser.Events.EventEmitter {
 
       case 'defend':
         this.gameArea.heroDefend();
-        await this.wait(1000);
+        if (this.pendingCounterAttack) {
+          this.pendingCounterAttack = false;
+          await this.wait(300);
+          await this.gameArea.enemyCounterAttack(this.counterDamage);
+        } else {
+          await this.wait(800);
+        }
         this.gameArea.heroLowerShield();
         break;
 
