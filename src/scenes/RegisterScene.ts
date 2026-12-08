@@ -92,7 +92,7 @@ export class RegisterScene extends Phaser.Scene {
       <div class="wua-overlay-topo">
         <button type="button" class="wua-btn wua-btn--gray wua-btn--sm" data-btn-tema></button>
       </div>
-      <img src="/assets/logo.png" alt="While Under Attack" class="wua-logo" />
+      <img src="./assets/logo.png" alt="While Under Attack" class="wua-logo" />
       <form class="wua-panel" novalidate>
         <h1 class="wua-titulo">Criar conta</h1>
         <p class="wua-sub">Escolha um usuário e uma senha para começar.</p>
@@ -114,7 +114,7 @@ export class RegisterScene extends Phaser.Scene {
           <button type="button" class="wua-btn wua-btn--gray wua-btn--sm" data-ir-login>Já tenho conta</button>
         </div>
       </form>
-      <img src="/ui-novo/decoracao/vegetacao_e_pedras_canto_inferior_esquerdo.png"
+      <img src="./ui-novo/decoracao/vegetacao_e_pedras_canto_inferior_esquerdo.png"
            alt="" aria-hidden="true" class="wua-decor" />`;
 
     const btnTema = overlay.querySelector('[data-btn-tema]') as HTMLButtonElement;
