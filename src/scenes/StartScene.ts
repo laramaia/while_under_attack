@@ -128,18 +128,30 @@ export class StartScene extends Phaser.Scene {
 
     const overlay = document.createElement('div');
     overlay.className = 'wua-overlay';
+    overlay.style.cssText = `
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    `;
+
     overlay.innerHTML = `
-      <div class="wua-panel" role="dialog" aria-modal="true" aria-labelledby="wua-conf-title">
-        <h2 id="wua-conf-title" class="wua-titulo">Começar de novo?</h2>
+      <div class="wua-panel" role="dialog" aria-modal="true" aria-labelledby="wua-conf-title"
+           style="margin: 0 auto; text-align: center; display: flex; flex-direction: column; align-items: center;">
+        <h2 id="wua-conf-title" class="wua-titulo" style="text-align: center; width: 100%;">Começar de novo?</h2>
         <svg class="wua-divider" viewBox="0 0 340 10" preserveAspectRatio="none" aria-hidden="true">
           <path d="M 4 5.2 Q 86 4.1, 170 5.3 Q 254 6.1, 336 4.9"
                 fill="none" stroke="var(--game-line)" stroke-width="1.8" stroke-linecap="round" />
         </svg>
-        <p class="wua-sub">
+        <p class="wua-sub" style="text-align: center; max-width: 44ch;">
           Você parou na <strong>${rotuloDaFase(faseSalva)}</strong>.
           Iniciar do começo vai apagar o ponto salvo atual.
         </p>
-        <div class="wua-actions">
+        <div class="wua-actions"
+             style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; width: 100%;">
           <button type="button" class="wua-btn wua-btn--gray" data-cancelar>Cancelar</button>
           <button type="button" class="wua-btn" data-confirmar>Começar do zero</button>
         </div>
